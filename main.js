@@ -10,6 +10,7 @@ const ic = (p, c) => p === BOX18 ? '<i class="i bxi"></i>' : UPIC[p] ? upic(p, '
 const fmt = n => n < 10000 ? String(Math.round(n)) : n < 1e6 ? (n / 1e3).toFixed(n < 1e5 ? 1 : 0) + 'k' : n < 1e9 ? (n / 1e6).toFixed(1) + 'm' : (n / 1e9).toFixed(1) + 'b';
 
 // ================================================================ save
+{ const e = document.createElement('div'); e.id = 'edge9'; e.setAttribute('aria-hidden', 'true'); document.documentElement.appendChild(e); } // see #edge9 in index.html: it stops iOS blurring the top of the Home Screen app
 const KEY = 'strange-voltage';
 const blank = () => ({ tale: 3, had: { notes: 0, ends: 0 }, v: 1, rev: 0, at: 0, volts: 0, build: {}, heroes: ['blip'], hero: 'blip', run: null, drun: null, st: { kills: 0, bosses: 0, waves: 0, runs: 0, dashes: 0, items: 0, coins: 0, hurt: 0, wins: 0, best: 0, time: 0 }, seen: {}, combos: {}, told: {}, daily: { day: '', best: 0, paid: false }, heat: 0, maxHeat: 0, errand: {}, last: -1, set: { sfx: true, music: true, shake: true, hoid: true }, taught: 0, notes: 0, ends: {}, mast: {}, talk: 0, met: {}, tips: {}, bonds: {}, order: '', intro: 0 });
 function tidy(s) { const b = blank(); if (!s || typeof s !== 'object' || s.v !== 1) return b; const o = Object.assign(b, JSON.parse(JSON.stringify(s))); const c = blank(); o.st = Object.assign(c.st, o.st); o.set = Object.assign(c.set, o.set); o.daily = Object.assign(c.daily, o.daily); o.volts = Math.max(0, +o.volts || 0); o.rev = +o.rev || 0;
@@ -1381,7 +1382,7 @@ function book(tab) {
 }
 $('bSet').onclick = () => { Snd.play('tap'); settings(); };
 function whoMade() { panel(`<h2>Credits</h2><dl class="cr9">${[['The Cosmere', 'Created by Brandon Sanderson. Its worlds, characters, magic and names belong to him and Dragonsteel.'], ['Quoted lines', 'From the novels of Brandon Sanderson, with the book named beside each one.'], ['Game', 'Made by WemyssJ, with Claude by Anthropic.'], ['Pictures', 'Made with Google Gemini, then painted over in the game.'], ['Fonts', 'Alegreya and Alegreya Sans by Juan Pablo del Peral, Huerta Tipogr\u00e1fica. Grenze by Renata Polastri and Omnibus-Type. SIL Open Font License.']].map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')}</dl><p class="sub">This is a free, unofficial fan game. It is not made or endorsed by Brandon Sanderson or Dragonsteel.</p><button id="x">Back</button>`); $('x').onclick = () => { Snd.play('tap'); settings(); }; }
-const VERSION = 'v0.1.57'; // raise the last number with every build, the middle one only for major updates
+const VERSION = 'v0.1.58'; // raise the last number with every build, the middle one only for major updates
 // ================= the save code: the whole save as text, to back up or carry to another copy of the game
 const sum9 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const pipe9 = async (u8, S, cap) => { const rd = new Blob([u8]).stream().pipeThrough(S).getReader(), L = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; if ((n += value.length) > cap) throw 0; L.push(value); } return new Uint8Array(await new Blob(L).arrayBuffer()); };
