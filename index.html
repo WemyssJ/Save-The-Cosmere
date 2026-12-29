@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08070a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cosmere"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Save the Cosmere"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="ui/grenze-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Grenze";font-weight:500;font-style:normal;font-display:block;src:url(ui/grenze-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Grenze";font-weight:700;font-style:normal;font-display:block;src:url(ui/grenze-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:400;font-style:normal;font-display:block;src:url(ui/alegreya-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-style:normal;font-display:block;src:url(ui/alegreya-sans-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:800;font-style:normal;font-display:block;src:url(ui/alegreya-sans-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-style:italic;font-display:block;src:url(ui/alegreya-sans-latin-500-italic.woff2) format("woff2")}@font-face{font-family:"Alegreya";font-weight:500;font-style:normal;font-display:block;src:url(ui/alegreya-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Alegreya";font-weight:500;font-style:italic;font-display:block;src:url(ui/alegreya-latin-500-italic.woff2) format("woff2")}#met{--o:#8fb8ff;pointer-events:auto;touch-action:none;position:absolute;width:68px;height:68px;min-height:0;right:calc(var(--sr,0px) + 124px);bottom:calc(var(--sb) + 20px);padding:0;border:0;border-radius:50%;background:none!important;box-shadow:0 5px 12px #000a}#met[hidden]{display:none}#met canvas{width:100%;height:100%;display:block}#met::before,#met::after{display:none}#met.held{transform:scale(.94)}
 .thumbs2 #hud#hud #met{right:calc(var(--sr,0px) + 104px);bottom:calc(var(--sb) + 16px)}.hand #hud#hud #met{right:auto;left:calc(var(--sl,0px) + 166px);bottom:calc(var(--sb) + 14px)}
 #swd{--f:0%;pointer-events:auto;touch-action:none;position:absolute;width:62px;height:62px;min-height:0;padding:5px;border:0;border-radius:50%;background:conic-gradient(#a98cff var(--f),#2b2d3c 0)!important;box-shadow:0 0 0 2px #07070d,0 5px 12px #000a;right:calc(var(--sr,0px) + 7px);bottom:calc(var(--sb) + 113px)}#swd[hidden]{display:none}#swd::before,#swd::after{display:none}#swd span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #07070d}#swd canvas{width:100%;height:100%;display:block}#swd.on{box-shadow:0 0 0 2px #07070d,0 0 18px 5px #7a3aff}#swd.now{animation:nbn .5s ease-in-out infinite alternate}#swd.held{transform:scale(.94)}
@@ -846,12 +846,12 @@ html.land #ov .prs9 .prp{width:250px!important;height:178px!important}
 .aba .rod{flex:none;flex-direction:column;width:34px;height:124px;padding:4px 0}.aba .rod::before{left:50%;right:auto;top:0;bottom:0;width:5px;height:auto;margin:0 0 0 -2.5px;background:linear-gradient(90deg,#6b4418,#ffe9b0 40%,#c9964a 60%,#3a2510);box-shadow:2px 0 3px #000a}.aba .rod u{width:31px;height:20px;margin:0 0 1px;border-radius:42%/50%}
 .pcs~.aba.r1 .rod{height:92px}.pcs~.aba.r1 .rod u{height:16px;width:29px}#ov#ov .pwo .pcs:not(:nth-last-child(3))>.pw.cr{gap:6px}.pcs~.aba~.pwd p{margin:2px 0}.pcs~.aba~.pwd .fx9 div{padding:1px 2px;font-size:14px}.pcs~.aba{margin:0 0 6px!important}.aba.r2 .rod{height:78px}.aba.r2 .rod u{height:14px!important}.pcs~.aba.r2~.pwd .fx9{display:none}.aba.r2 .pw.vl>b{font-size:13px!important}.aba.r2 .rod u{height:16px;width:27px}.aba.r2 .pw.vl>i{width:28px;height:28px}.aba.r3 .rod{height:66px}.aba.r3 .rod u{height:12px;width:22px}#ov#ov .aba.r3 .pw.vl>i,#ov#ov .aba.r2 .pw.vl>i{width:26px;height:26px}.aba.r3~.pwd .fx9{display:none}
 </style>
-<script src="data.js?v=v0.1.54"></script>
-<script src="story.js?v=v0.1.54"></script><script src="safe.js?v=v0.1.54"></script>
-<script src="engine.js?v=v0.1.54"></script>
-<script src="sound.js?v=v0.1.54"></script>
-<script src="art.js?v=v0.1.54"></script>
-<script src="paint.js?v=v0.1.54"></script>
-<script src="bossfx.js?v=v0.1.54"></script>
-<script src="main.js?v=v0.1.54"></script>
+<script src="data.js?v=v0.1.55"></script>
+<script src="story.js?v=v0.1.55"></script><script src="safe.js?v=v0.1.55"></script>
+<script src="engine.js?v=v0.1.55"></script>
+<script src="sound.js?v=v0.1.55"></script>
+<script src="art.js?v=v0.1.55"></script>
+<script src="paint.js?v=v0.1.55"></script>
+<script src="bossfx.js?v=v0.1.55"></script>
+<script src="main.js?v=v0.1.55"></script>
 </body></html>
