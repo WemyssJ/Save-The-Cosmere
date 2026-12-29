@@ -116,6 +116,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 html:has(#ov>.ov) #edge9{background-color:#171b45}
 html:has(#hud:not([hidden])):not(:has(#ov>.ov)) #edge9{background-color:#08070a}
 @media (display-mode:standalone){#edge9{display:block}}
+/* the blur reaches about a third further down than the clock, so in the Home Screen app everything starts below it */
+@media (display-mode:standalone){html:not(.land){--st:max(min(calc(env(safe-area-inset-top,0px)*1.5),calc(env(safe-area-inset-top,0px) + 34px)),10px)}html.side{--sl:max(min(calc(env(safe-area-inset-top,0px)*1.5),calc(env(safe-area-inset-top,0px) + 34px)),18px)!important}}
 
 .row9{display:grid;gap:12px}
 html.land #ov#ov h2::after{height:13px!important;margin-top:0!important}
@@ -957,13 +959,15 @@ html.land #ov .prs9 .prp{width:250px!important;height:178px!important}
 #ov#ov .pw.vl.vl{flex:1 1 0;max-width:78px;gap:4px;padding:5px 0 6px!important}#ov#ov .pw.vl.on.on{background:linear-gradient(#ffd98a10,#ffd98a38)!important;box-shadow:inset 0 0 0 1.5px #ffd98a!important}#ov#ov .pw.vl>i{width:36px;height:36px;box-shadow:0 0 0 1.5px #0b0a0e,0 0 0 3px #c9a45a,0 2px 5px 3px #0008!important}#ov#ov .pw.vl>b{width:auto;font-size:14px;line-height:1.1;margin-top:2px;white-space:nowrap}
 .aba .rod{flex:none;flex-direction:column;width:34px;height:124px;padding:4px 0}.aba .rod::before{left:50%;right:auto;top:0;bottom:0;width:5px;height:auto;margin:0 0 0 -2.5px;background:linear-gradient(90deg,#6b4418,#ffe9b0 40%,#c9964a 60%,#3a2510);box-shadow:2px 0 3px #000a}.aba .rod u{width:31px;height:20px;margin:0 0 1px;border-radius:42%/50%}
 .pcs~.aba.r1 .rod{height:92px}.pcs~.aba.r1 .rod u{height:16px;width:29px}#ov#ov .pwo .pcs:not(:nth-last-child(3))>.pw.cr{gap:6px}.pcs~.aba~.pwd p{margin:2px 0}.pcs~.aba~.pwd .fx9 div{padding:1px 2px;font-size:14px}.pcs~.aba{margin:0 0 6px!important}.aba.r2 .rod{height:78px}.aba.r2 .rod u{height:14px!important}.pcs~.aba.r2~.pwd .fx9{display:none}.aba.r2 .pw.vl>b{font-size:13px!important}.aba.r2 .rod u{height:16px;width:27px}.aba.r2 .pw.vl>i{width:28px;height:28px}.aba.r3 .rod{height:66px}.aba.r3 .rod u{height:12px;width:22px}#ov#ov .aba.r3 .pw.vl>i,#ov#ov .aba.r2 .pw.vl>i{width:26px;height:26px}.aba.r3~.pwd .fx9{display:none}
+/* pause: title at the top, buttons at the bottom, and the map has everything between */
+#ov>.ov.pz>div{height:100%}html.land #ov>.ov.pz>div{grid-template-rows:auto minmax(0,1fr);align-content:stretch}html.land #ov>.ov.pz .pmr{align-self:end}#ov .pz #psc.psc{flex:1 1 0!important;min-height:0;max-height:none!important;width:100%;align-self:stretch!important;overflow-y:auto}#ov .pz .psc>*{flex:none}#ov#ov .pz .psc #bigmap{flex:1 1 0!important;min-height:150px;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;object-fit:contain}
 </style>
-<script src="data.js?v=v0.1.58"></script>
-<script src="story.js?v=v0.1.58"></script><script src="safe.js?v=v0.1.58"></script>
-<script src="engine.js?v=v0.1.58"></script>
-<script src="sound.js?v=v0.1.58"></script>
-<script src="art.js?v=v0.1.58"></script>
-<script src="paint.js?v=v0.1.58"></script>
-<script src="bossfx.js?v=v0.1.58"></script>
-<script src="main.js?v=v0.1.58"></script>
+<script src="data.js?v=v0.1.59"></script>
+<script src="story.js?v=v0.1.59"></script><script src="safe.js?v=v0.1.59"></script>
+<script src="engine.js?v=v0.1.59"></script>
+<script src="sound.js?v=v0.1.59"></script>
+<script src="art.js?v=v0.1.59"></script>
+<script src="paint.js?v=v0.1.59"></script>
+<script src="bossfx.js?v=v0.1.59"></script>
+<script src="main.js?v=v0.1.59"></script>
 </body></html>
