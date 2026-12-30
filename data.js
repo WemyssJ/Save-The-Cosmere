@@ -552,13 +552,13 @@ const RIVAL = { spear: ['rush', 'step', 'coinfan', 'leap'], blade: ['cleave', 's
 const LEARNT = { near: ['Spiked plate', 'Hits up close do a third less'], far: ['A half-shard buckler', 'Hits from a distance do a third less'], crit: ['A steady eye', 'Critical hits do half as much'], dot: ['A fireproof cloak', 'Burning and poison do nothing'] };
 const BOSSES = {
   static: { name: 'A Steel Inquisitor', col: '#a9b8d8', r: 40, arm: .85, ph: [['axes', 'coins', 'slam', 'dashes'], ['pull', 'axes', 'dashes', 'coins', 'slam'], ['dashes', 'pull', 'axes', 'slam', 'coins', 'dashes', 'star']] },
-  dial: { name: 'The Old Chasmfiend', col: '#9a7ad8', r: 56, arm: .85, ph: [['claw', 'ram', 'bellow', 'brood'], ['claw', 'tail', 'ram', 'bellow'], ['ram', 'claw', 'bellow', 'tail', 'ram', 'brood', 'frenzy']] },
+  dial: { name: 'The Old Chasmfiend', col: '#9a7ad8', r: 56, arm: .85, tough: .94, ph: [['claw', 'ram', 'bellow', 'brood'], ['claw', 'tail', 'ram', 'bellow'], ['ram', 'claw', 'bellow', 'tail', 'ram', 'brood', 'frenzy']] },
   mother: { name: 'One of Kalad\'s Phantoms', col: '#d8c9a4', r: 52, arm: .95, tough: .9, ph: [['fists', 'ribbons', 'rubble'], ['fists', 'grasp', 'ribbons', 'stomp'], ['stomp', 'fists', 'ribbons', 'rubble', 'fists', 'grasp', 'ringfall']] },
-  fuse: { name: 'The Set\'s Chimera', col: '#e0705a', r: 42, arm: .9, ph: [['pounce', 'flank', 'spikes', 'howl'], ['pounce', 'bubble', 'spikes', 'flank', 'howl'], ['flank', 'pounce', 'bubble', 'spikes', 'pounce', 'howl', 'thrice']] },
+  fuse: { name: 'The Set\'s Chimera', col: '#e0705a', r: 42, arm: .9, tough: .85, ph: [['pounce', 'flank', 'spikes', 'howl'], ['pounce', 'bubble', 'spikes', 'flank', 'howl'], ['flank', 'pounce', 'bubble', 'spikes', 'pounce', 'howl', 'thrice']] },
   retr: { name: 'Retribution', col: '#ffcf5a', r: 92, arm: 1, ph: [['handfall', 'toll', 'swipe', 'voidrain', 'handfall', 'cage'], ['handfall', 'swipe', 'spears', 'toll'], ['handfall', 'swipe', 'spears', 'cage']] },
-  alonoe: { name: 'The Eldest of the Ire', col: '#cfeaff', r: 42, arm: .95, tough: .76, ph: [['sign', 'conduit', 'cage', 'toll'], ['sign', 'cage', 'sweep', 'conduit', 'toll'], ['conduit', 'sign', 'cage', 'sweep', 'sign', 'toll', 'orrery']] },
+  alonoe: { name: 'The Eldest of the Ire', col: '#cfeaff', r: 42, arm: .95, tough: .96, ph: [['sign', 'conduit', 'cage', 'toll'], ['sign', 'cage', 'sweep', 'conduit', 'toll'], ['conduit', 'sign', 'cage', 'sweep', 'sign', 'toll', 'orrery']] },
   shanay: { name: 'A Heavenly One', col: '#ff8a5a', r: 40, arm: .9, tough: .74, ph: [['stoop', 'spears', 'voidrain'], ['stoop', 'flank', 'spears', 'voidrain'], ['spears', 'stoop', 'voidrain', 'flank', 'stoop', 'skyfall']] },
-  shade: { name: 'The Oldest Shade', col: '#dfe8f0', r: 46, arm: 1, tough: .8, ph: [['shades', 'wail', 'arms'], ['wail', 'grasp', 'shades', 'snuff'], ['grasp', 'wail', 'shades', 'arms', 'snuff', 'wail', 'closing']] },
+  shade: { name: 'The Oldest Shade', col: '#dfe8f0', r: 46, arm: 1, tough: .86, ph: [['shades', 'wail', 'arms'], ['wail', 'grasp', 'shades', 'snuff'], ['grasp', 'wail', 'shades', 'arms', 'snuff', 'wail', 'closing']] },
   eater: { name: 'The Spore Eater', col: '#ff5a5a', r: 44, arm: .95, tough: .8, ph: [['spines', 'sow', 'sweep'], ['sow', 'spines', 'grasp', 'squall'], ['squall', 'spines', 'sow', 'sweep', 'thicket']] },
   null: { name: 'A Midnight Shadow', col: '#b9b0ff', r: 52, arm: 1, ph: [['shades', 'snuff', 'arms', 'spiral'], ['shades', 'sweep', 'arms', 'snuff', 'toll'], ['arms', 'shades', 'sweep', 'spiral', 'shades', 'snuff', 'footsteps']] }
 };
@@ -729,7 +729,7 @@ const TWISTS = [
 const LIVES = [
   { blob: [0, 9], spit: [1, 5], sniper: [4, 3], haze: [5, 1.8], tank: [6, 2.5], warden: [7, 2] },
   { crab: [0, 8], lancer: [1, 5], worm: [3, 3], bomb: [4, 2.5], guard: [5, 2], storm: [5, 2.6] },
-  { cube: [0, 7], mini: [0, 3], dart: [2, 4], swarm: [3, 2.5], ring: [6, 2], awak: [7, 1.6] },
+  { cube: [0, 6], mini: [0, 3], dart: [1, 5], swarm: [2, 3], ring: [4, 3], awak: [7, 1.6] },
   { thug: [0, 8], gun: [1, 5], rifle: [4, 3], mend: [5, 1.8], kblood: [7, 2.2] },
   { ghost: [0, 5], dart: [0, 4], swarm: [0, 3], ring: [2, 2], worm: [2, 3], cube: [3, 3], warden: [6, 2], mend: [6, 1.5], guard: [6, 1.5], bomb: [5, 2], tank: [8, 2] },
   { ireg: [0, 8], ires: [1, 5], irep: [2, 4], irex: [4, 3], irew: [5, 2], irel: [6, 1.5] },
