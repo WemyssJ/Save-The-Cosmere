@@ -180,7 +180,7 @@ for (const [ord, id, name, max, text, f, hp] of [
 // ---- what you carry in. Each one asks you to move differently
 const WEAPONS = [
   { id: 'spear', name: 'Your staff', col: '#8fdcff', how: 'Keep your distance', text: 'It throws the light in its head. Easy to use, and good at everything.', get: '' },
-  { id: 'blade', name: 'Dead Shardblade', col: '#cfe4ff', how: 'Stay close', text: 'Big sweeping cuts, but only up close. They hit everyone in front of you, and cut shots out of the air.', get: 'Beat a boss' },
+  { id: 'blade', name: 'Dead Shardblade', col: '#cfe4ff', how: 'Stay close', text: 'Big sweeping cuts, but only up close. They hit everyone in front of you, cut shots out of the air, and end anyone who is nearly dead.', get: 'Beat a boss' },
   { id: 'coins', name: 'Pouch of coins', col: '#ffd45a', how: 'Mind where they land', text: 'You Push coins out, and they lie where they fall. When the pouch is empty you Pull them all back at once, and each one tears through whoever is nearest on its way home.', get: 'Beat a mini boss' },
   { id: 'bow', name: 'Grandbow', col: '#b8e07a', how: 'Draw, then loose', text: 'One huge arrow that goes through everyone, and bends a little towards your target. Loosing it throws back anyone too close.', get: 'Land 60 critical hits' },
   { id: 'cloth', name: 'Awakened tassels', col: '#ff7ab8', how: 'Get surrounded', text: 'Strips of living cloth lash out at everyone near you, four at a time. Best in the thick of it.', get: 'Clear 12 rooms in one run' },
@@ -190,14 +190,14 @@ const WEAPONS = [
   { id: 'pike', name: 'Long spear', col: '#8fd0a0', how: 'Line them up', text: 'Long, narrow thrusts that go through everyone in a line. The point hurts more than the shaft.', get: 'Clear 3 fights without being hit' },
   { id: 'maul', name: 'War hammer', col: '#c9b08a', how: 'Make room for it', text: 'Very slow. Each blow shakes the ground, knocks shots down, and throws people into each other. Nothing touches you as it lands.', get: 'Defeat 300 enemies' },
   { id: 'gun6', name: 'Revolver', col: '#c8ccd8', how: 'Count your shots', text: 'Six fast bullets, and then a pause to load six more. The spent brass stays on the floor.', get: 'Beat 2 mini bosses' },
-  { id: 'board', name: 'Sword and shield', col: '#8fb0e0', how: 'Face them', text: 'The shield stops shots from in front, two at a time, and then needs a moment. The cut after a block lands harder.', get: 'Clear 5 rooms in one run' },
+  { id: 'board', name: 'Sword and shield', col: '#8fb0e0', how: 'Face them', text: 'The shield stops shots from in front, two at a time, and then needs a moment. The cut after a block lands harder, and every third blow is the shield.', get: 'Clear 5 rooms in one run' },
   { id: 'hook', name: 'Hook and chain', col: '#a8b0b8', how: 'Bring them to you', text: 'Drags the furthest enemy it can reach towards you, through everybody in between. Anyone already close gets the chain instead.', get: 'See 2 worlds in one run' },
   { id: 'sand', name: 'White sand', col: '#f0ead8', how: 'Do not let it settle', text: 'A ribbon of sand that grows longer and hits harder for as long as it keeps hitting. Rest, and it settles. Water kills it at once.', get: 'Beat 4 bosses' },
   { id: 'fist', name: 'Fabrial gauntlets', col: '#ffd06a', how: 'Get close, stay close', text: 'Quick punches that push people back. Every fifth one lets go of the lightning that the others stored.', get: 'Do 400 damage in one second' },
   { id: 'flare', name: 'Spore pistol', col: '#7ad89a', how: 'Mind your feet', text: 'Lobs a shell that bursts where it lands, and leaves spores there. They do nothing until water or blood reaches them. Then they do not care whose side you are on.', get: 'Beat bosses on 4 worlds' },
   { id: 'axe', name: 'Obsidian axes', col: '#a08fd0', how: 'Chop, chop, throw', text: 'Two quick chops, and then both axes fly out, go through everyone, and come back to your hands.', get: 'Defeat 600 enemies' },
   { id: 'xbow', name: 'Heavy crossbow', col: '#c9a878', how: 'Dash to load it', text: 'One heavy bolt that goes through people, and pins them where they stand. It is slow to wind, but a dash winds it at once.', get: 'Clear 8 rooms in one run' },
-  { id: 'halb', name: 'Halberd', col: '#a8c0b0', how: 'Use the end of it', text: 'Wide, slow sweeps with a long reach. The blade hits twice as hard as the shaft, so keep people at a distance.', get: 'Clear 8 fights without being hit' },
+  { id: 'halb', name: 'Halberd', col: '#a8c0b0', how: 'Use the end of it', text: 'It goes back, then comes round slow and wide. The blade at the end hits twice as hard as the shaft and throws people back. A dash lets go of the swing.', get: 'Clear 8 fights without being hit' },
   { id: 'shot', name: 'Shotgun', col: '#d0a070', how: 'Get close, then fire', text: 'Two shots, and then a pause to load. Each one is a spread of pellets that throws people back. Deadly up close, and weak from far away.', get: 'Beat 4 mini bosses' }
 ];
 // ---- goals. [id, what to do, how many, what is counted, reward]. Keys starting 'st.' read the record; the rest are counted as they happen
