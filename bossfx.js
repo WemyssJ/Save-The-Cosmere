@@ -35,7 +35,7 @@ const BossFx = (() => {
   const look = b => LOOK[b] || LOOK.static;
   let floor = null, marks = [], bursts = [], bits = [], hpStep = 10;
 
-  function reset() { skyA = 0; floor = null; marks = []; bursts = []; bits = []; hpStep = 10; }
+  function reset(keep) { if (!keep) for (const n in pics) { pics[n].im.onload = null; delete pics[n]; } skyA = 0; floor = null; marks = []; bursts = []; bits = []; hpStep = 10; }
   function mark(kind, x, y, w, life, grow) { if (marks.length > 7) marks.shift(); marks.push({ kind, x, y, w, l: life, grow: calm ? 0 : grow, t: 0, a: R() * TAU }); }
   function fling(b, x, y, n, force) {
     const L = look(b).bits;

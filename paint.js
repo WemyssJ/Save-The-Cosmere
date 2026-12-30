@@ -379,5 +379,5 @@ function surge(cv, id, col) { const N = cv.width, c = mkc(N, N), g = c.getContex
   const o = cv.getContext('2d'); o.clearRect(0, 0, N, N); o.save(); o.beginPath(); o.arc(N / 2, N / 2, N * .47, 0, TAU); o.clip(); o.drawImage(c, 0, 0); o.restore(); for (const [r, w, k] of [[.468, .05, '#07080f'], [.468, .034, '#c58f38'], [.476, .010, '#fff0b8']]) { o.strokeStyle = k; o.lineWidth = N * w; o.beginPath(); o.arc(N / 2, N / 2, N * r, 0, TAU); o.stroke(); } }
 const IMGset = () => { try { return !dead && boot(); } catch (e) { dead = true; return false; } };
 
-return { empty, renew, resting, audit, keepers, sheets: () => Object.keys(KITS).filter(s => s[0] !== 'r'), vr, prep, have, set onSkin(f) { onSkin = f; }, skin, kit, kitGear, kitWait, sheet, surge, card, room, over, ready, sprite, repaint, gear, lent, LENT, FOLK, oil, get ok() { return !dead; } };
+return { empty, renew, resting, audit, keepers, sheets: () => Object.keys(KITS).filter(s => s[0] !== 'r' && s !== 'turns' && s !== 'shops'), drop: L => { for (const s of L) if (KI[s] && KI[s].ok) delete KI[s]; }, vr, prep, have, set onSkin(f) { onSkin = f; }, skin, kit, kitGear, kitWait, sheet, surge, card, room, over, ready, sprite, repaint, gear, lent, LENT, FOLK, oil, get ok() { return !dead; } };
 })();
