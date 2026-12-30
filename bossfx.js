@@ -51,8 +51,8 @@ const BossFx = (() => {
     floor.ph = ph;
     mark('dust', e.x, e.y + e.r * .6, e.r * 6, .8, .9); fling(e.b, e.x, e.y, 6, 1);
   }
-  function slam(x, y, w) { mark('rocks', x, y, w, 1.1, .16); mark('dust', x, y, w * 1.35, .6, .8); }
-  function dead(e, x, y) {
+  function slam(x, y, w) { if (window.Marks) Marks.hit('blunt', x, y, w * .42); mark('rocks', x, y, w, 1.1, .16); mark('dust', x, y, w * 1.35, .6, .8); }
+  function dead(e, x, y) { if (window.Marks) Marks.hit('blunt', x, y + e.r * .5, e.r * 2.2);
     const w = clamp(e.r * 9, 330, 520);
     mark('crater', x, y + e.r * .5, e.r * 4.6, 7, 0); fling(e.b, x, y, 14, 1.35);
     bursts.push({ k: BURST[look(e.b).light], x, y, w, t: 0, l: 1.15, a: R() * TAU });
