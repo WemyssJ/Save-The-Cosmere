@@ -1489,7 +1489,7 @@ function book(tab) {
 }
 $('bSet').onclick = () => { Snd.play('tap'); settings(); };
 function whoMade() { panel(`<h2>Credits</h2><dl class="cr9">${[['The Cosmere', 'Created by Brandon Sanderson. Its worlds, characters, magic and names belong to him and Dragonsteel.'], ['Quoted lines', 'From the novels of Brandon Sanderson, with the book named beside each one.'], ['Game', 'Made by WemyssJ, with Claude by Anthropic.'], ['Pictures', 'Made with Google Gemini, then painted over in the game.'], ['Fonts', 'Alegreya and Alegreya Sans by Juan Pablo del Peral, Huerta Tipogr\u00e1fica. Grenze by Renata Polastri and Omnibus-Type. SIL Open Font License.']].map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')}</dl><p class="sub">This is a free, unofficial fan game. It is not made or endorsed by Brandon Sanderson or Dragonsteel.</p><button id="x">Back</button>`); $('x').onclick = () => { Snd.play('tap'); settings(); }; }
-const VERSION = 'v0.1.78'; // raise the last number with every build, the middle one only for major updates
+const VERSION = 'v0.1.79'; // raise the last number with every build, the middle one only for major updates
 // ================= the save code: the whole save as text, to back up or carry to another copy of the game
 const sum9 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const pipe9 = async (u8, S, cap) => { const rd = new Blob([u8]).stream().pipeThrough(S).getReader(), L = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; if ((n += value.length) > cap) throw 0; L.push(value); } return new Uint8Array(await new Blob(L).arrayBuffer()); };
