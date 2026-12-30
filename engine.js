@@ -322,7 +322,7 @@ function makeRoom(run, d, dirs) {
   if (k === 'fight' && kn(run) > 1 && !d.bk && !d.storm) { const z = r(); room.obj = z < .1 ? 'hold' : z < .19 ? 'last' : z < .29 ? 'nest' : z < .38 ? 'guard' : z < .47 ? 'lamps' : ''; if (!room.obj && kn(run) > 2 && z > .9) room.haz = z > .95 ? 'spikes' : 'rocks'; }
   if (k === 'boss') room.pil = [[110, 200, 26], [w - 110, 200, 26], [110, h - 220, 26], [w - 110, h - 220, 26]];
   if (k === 'curse') { const T = o => o.length ? o.splice(Math.floor(r() * o.length), 1)[0] : null, mh = maxHp(run), li = ord(run) || run.nb, C = [mh > 3 && 'max2', run.hp > 3 && 'hp3', mh > 5 && 'max3', li && 'light', run.coins > 24 && 'coins', 'seal', 'foes', Object.keys(run.items).length > 3 && 'items'].filter(Boolean), g = ['strange2', 'legend', 'might', 'swift', 'triple', 'life']; room.deals = []; for (let i = 0; i < 3 && C.length; i++) room.deals.push([T(g), T(C)]); }
-  if (k === 'treasure') room.mimic = run.wave > 2 && r() < .22;
+  if (k === 'treasure') room.mimic = run.wave > 2 && r() < .22 && !d.lk;
   if (k === 'event') { const seen = run.met || (run.met = []), W1 = world(run), left = D.EVENTS.filter(e => !seen.includes(e.id) && (e.w || !e.at || e.at.includes(W1))), e = (left.length ? left : D.EVENTS)[Math.floor(r() * (left.length || D.EVENTS.length))]; seen.push(e.id); room.ev = e.id; }
   if (k === 'vow') { const left = St.vows.filter(v => !run.vows.some(x => x.id === v.id) && !run.broken.includes(v.id) && !(v.id === 'poor' && run.coins > 24) && !(v.id === 'guard' && run.hp < 2)); room.vows = []; while (room.vows.length < 3 && left.length) room.vows.push(left.splice(Math.floor(r() * left.length), 1)[0].id); }
   if (k === 'shop') { stock(run); room.flask = been(run, 0, 3) && holds(run, 'metal') ? run.shopF : null; room.shop = run.shop; room.healP = run.healP; }
@@ -356,11 +356,11 @@ function makeMap(run) {
   }
   const { m, ends } = best, free = m.cells.map((c, i) => i).filter(i => i), pick = a => { const i = a.length ? a[0] : free[Math.floor(rnd(run) * free.length)]; free.splice(free.indexOf(i), 1); const k = ends.indexOf(i); if (k >= 0) ends.splice(k, 1); return m.cells[i]; };
   m.cells[0].k = 'start'; pick(ends).k = 'boss';
-  for (const k of lk) { const leaf = ends.length > 0, c = pick(ends); c.k = k; if (leaf && D.ON.keys) c.lock = 1; } // only a dead end is ever locked, so nothing is cut off
+  for (const k of lk) { const leaf = ends.length > 0, c = pick(ends); c.k = k; if (leaf && D.ON.keys && k === lk[lk.length - 1]) c.lock = c.lk = 1; } // only a dead end is ever locked, so nothing is cut off
   for (const k of sp) pick(ends.length && k !== 'rest' ? ends : []).k = k;
   const dist = best.dist; if (gift) { free.sort((a, b) => Math.abs(dist[a] - 1.6) - Math.abs(dist[b] - 1.6)); const i = free.shift(), k = ends.indexOf(i); if (k >= 0) ends.splice(k, 1); const c = m.cells[i]; c.k = gift; c.rew = ''; c.star = 1; rest.splice(rest.indexOf(gift), 1); }
   for (const k of rest) { const c = pick([]); [c.k, c.rew] = k.split(':'); c.rew = c.rew || ''; if (c.k === 'fight' && f && K > 1 && rnd(run) < (f % 5 === 1 ? .4 : .12)) c.storm = 1; }
-  if (lk.length && D.ON.keys) { const a = m.cells.filter(c => c.k === 'hazard' || (c.k === 'fight' && !c.rew)); a[Math.floor(rnd(run) * a.length)].key = 1; }
+  if (m.cells.some(c => c.lock)) { const a = m.cells.filter(c => c.k === 'hazard' || (c.k === 'fight' && !c.rew)); a[Math.floor(rnd(run) * a.length)].key = 1; }
   if (K > 1) { let bs = null; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (cellAt(m, x, y) < 0) { const n = Object.values(DIRS).map(q => cellAt(m, x + q[0], y + q[1])).filter(i => i >= 0); if (!n.length || n.some(i => m.cells[i].k === 'boss' || m.cells[i].lock)) continue; const sc = n.length + rnd(run) * .5; if (!bs || sc > bs.sc) bs = { x, y, sc }; } if (bs) m.cells.push({ x: bs.x, y: bs.y, k: 'secret', rew: '', hid: 1 }); }
   { const a = m.cells.filter(c => c.k === 'fight'), c = a[Math.floor(rnd(run) * a.length)], b = m.cells.find(c => c.k === 'boss'); if (c && b) { b.chain = 1; c.bk = rnd(run) < .5 || !D.ON.keys ? 'foe' : 'box'; } } // its key is carried by somebody, or shut in a box
   // the room outside a boss is a quiet one, and nothing fierce waits by the way in
@@ -415,7 +415,7 @@ function begin(run, fx) {
     en: [], sh: [], eb: [], lanes: [], waves: [], gems: [], goo: [], zones: [], again: [], mines: [], beams: [], holes: [], marks: [], buds: [], spawn: .35, left: 0, total: 0,
     grid: Array.from({ length: CW * CH }, () => []), tick: 0, plate: run.ideal >= 4 && run.order ? 1 : 0, plateT: 25, streak: 0, streakT: 0, mineT: 1.5, tesT: 1, disT: 6, dance: 0, gooT: 0, bladeA: 0, uid: 1 };
   if (room.crs) { course(G); G.p.inv = .3; } rebuild(G); const cell = run.map.cells[run.map.at]; p0(G); if (run.land) { G.p.x = clamp(run.land[0], 20, W - 20); G.p.y = clamp(run.land[1], 20, H - 20); pushOut(G, G.p, G.p.r); delete run.land; }
-  (room.loot || []).forEach((l, i) => { if (l) G.gems.push({ k: l[2], v: 1, x: l[0], y: l[1], vx: 0, vy: 0, t: 0, stay: 1, li: i }); }); if (cell.key && room.k === 'hazard') G.gems.push({ k: 'key', v: 1, x: W / 2 + (room.crs ? 44 : 0), y: H / 2 + (room.crs ? 36 : 0), vx: 0, vy: 0, t: 0, stay: 1 });
+  (room.loot || []).forEach((l, i) => { if (l) G.gems.push({ k: l[2], v: 1, x: l[0], y: l[1], vx: 0, vy: 0, t: 0, stay: 1, li: i }); }); if (cell.key && (room.k === 'hazard' || room.done)) G.gems.push({ k: 'key', v: 1, x: W / 2 + (room.crs ? 44 : 0), y: H / 2 + (room.crs ? 36 : 0), vx: 0, vy: 0, t: 0, stay: 1 });
   if (cell.bk) { // the boss's key
     if (cell.bk === 'box') { if (room.box === undefined) { let x = W / 2, y = H / 2; for (let i = 0; i < 80; i++) { x = 70 + R() * (W - 140); y = 90 + R() * (H - 190); if (!hitPillar(G, x, y, 34) && !inPit(G, x, y, 40) && Math.hypot(x - G.p.x, y - G.p.y) > 170 && Math.abs(x - W / 2) > 60) break; if (room.crs) { x = R() < .5 ? 58 : W - 58; y = R() < .5 ? 70 : H - 70; if (Math.hypot(x - G.p.x, y - G.p.y) > 170) break; } } room.box = [Math.round(x), Math.round(y)]; } if (room.box) { G.box = { x: room.box[0], y: room.box[1] }; clearOf(G, G.box); } else G.gems.push({ k: 'bkey', v: 1, x: W / 2, y: H / 2, vx: 0, vy: 0, t: 0, stay: 1 }); }
     else if (room.done) G.gems.push({ k: 'bkey', v: 1, x: W / 2, y: H / 2, vx: 0, vy: 0, t: 0, stay: 1 }); else G.bearer = 1; }

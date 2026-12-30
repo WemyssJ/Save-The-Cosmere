@@ -734,7 +734,7 @@ const HOLLOW = new Set('swarm dart cube ring mini tide mLife'.split(' '));
 // one more rule for every win. They add up
 const DANGER = [['They are quicker', 'Enemies move and attack 12% faster'], ['Nobody left anything', 'Half as many hearts turn up'], ['A champion in every room', 'Every fight has one'], ['Word gets round', 'Traders charge 40% more'], ['They were expecting you', 'Bosses wait less between attacks, and change sooner'], ['Better company', 'Enemies arrive in teams far more often'], ['The storm is early', 'The highstorm crosses each floor faster'], ['One heart fewer', 'You start with one heart less']];
 // parts of the game that are resting. Set one to 1 to bring it back
-const ON = { fuse: 0, metal: 0, keys: 0, early: 0 }; // metal: scrap, improving, melting and reforging gear. keys: locked rooms. early: every world's magic from the first room
+const ON = { fuse: 0, metal: 0, keys: 1, early: 0 }; // metal: scrap, improving, melting and reforging gear. keys: locked rooms. early: every world's magic from the first room
 // who hunts by bronze, who is using a power you could hear, and which shots have metal in them
 const SEEKS = new Set(['spit']), LOUD = new Set('spit sniper warden static storm fused awak voids null alonoe shanay retr ires irel mAss mSelf mGate mend ghost'.split(' ')), IRONSHOT = new Set(['spike', 'slug', 'slugl', 'coinb', 'quarrel']);
 const MIST = {
