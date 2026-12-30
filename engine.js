@@ -114,7 +114,7 @@ function stats(run) { D.fit(run.pro ? 'spear' : run.wpn);
   for (const id of run.combos) { const c = D.COMBOS.find(x => x.id === id); if (c && c.need.every(n => run.items[n])) c.f(S); }
   if (!run.pro) S.dmg *= 1 + GROW9 * Math.max(0, (run.lv || 1) - 3); // you get a little stronger with every level, now that no upgrade is plain damage
   if (run.pv) S.dmg *= 1 + .15 * run.pv; if (run.kit && !run.pro && run.wave >= WAVES) S.dmg *= .85; if (run.one && !run.pro) S.dmg *= { metal: 1.08, breath: 1.12, orb: 1.18, beads: 1.2, spores: 1.35 }[run.main] || 1;
-  if (run.alive) S.alive += 2; for (const m of run.metals || []) D.MIST[m].f(S); if (run.mind) D.MINDS[run.mind].f(S); for (let i = 0; i < D.tierOf(run.breath || 0); i++) D.HEIGHT[i].f(S); if (run.spiked) S.dmg *= 1.2;
+  if (run.alive) S.alive += 2; for (const m of run.metals || []) D.MIST[m].f(S); if (run.mind) D.MINDS[run.mind].f(S); for (let i = 0; i < D.tierOf(run.breath || 0); i++) D.HEIGHT[i].f(S); if (run.spiked) S.dmg *= run.spiked > 1 ? 1.8 : 1.2; if (run.spiked > 1) S.rate *= 1.15;
   for (const v of run.vows) { const q = St.vows.find(x => x.id === v.id); if (q) q.f(S, v.lv); }
   for (const k9 of ['spear', 'axe', 'disc', 'scatter', 'shed', 'split', 'fan', 'twin', 'back', 'big', 'ringv', 'hang', 'burst']) if (run.items[k9]) { S.scrap = 1; if (k9 === 'spear' || k9 === 'axe') { S.scrapk = k9; break; } if (k9 === 'scatter' && !S.scrapk) S.scrapk = 'nail'; }
   S.leg = {}; S.tr = {}; for (const p of worn(run)) { p.s.forEach((q, i) => D.gstat(q[0]).f(S, D.gearV(p, i) / 100)); D.modFit(S, p); if (p.l) S.leg[p.l] = 1; if (p.v) S.tr[p.v] = D.wearN(p); } if (run.wpn === 'dag' && !run.pro) S.dodge += .15; if (S.leg.mist) S.dodge += .2; if (S.tr.ribbon) S.dodge += S.tr.ribbon / 100; if (S.leg.lift) S.dashcd *= .65; if (S.leg.ear) { S.crit += .2; S.critx *= 1.25; } if (S.leg.straw) S.mag = 1500;
@@ -605,7 +605,7 @@ function spren(G, dt) {
   if (did) { Z.c = wait; Z.act = .55; Z.to = { x: did.x, y: did.y }; G.fx('spren', did.x, did.y); } else Z.c = .25;
 }
 function takePower(G, o) { // {metals, spike, breath, cloth, mind}
-  const run = G.run, hp = maxHp(run); if (o.spike) run.spiked = 1; if (o.orb) run.orb = 1; if (o.beads) { run.beads = 1; } if (o.metals) for (const m of o.metals) if (!run.metals.includes(m)) run.metals.push(m); if (o.mind) run.mind = o.mind; if (o.cloth) run.alive = 1; G.mcd = 0; G.md = 0; run.hp = Math.min(maxHp(run), run.hp + Math.max(0, maxHp(run) - hp)); rebuild(G); if (o.breath) breathe(G, o.breath); if (run.metals.includes('seek')) look(run);
+  const run = G.run, hp = maxHp(run); if (o.spike) run.spiked = Math.min(2, (run.spiked || 0) + 1); if (o.orb) run.orb = 1; if (o.beads) { run.beads = 1; } if (o.metals) for (const m of o.metals) if (!run.metals.includes(m)) run.metals.push(m); if (o.mind) run.mind = o.mind; if (o.cloth) run.alive = 1; G.mcd = 0; G.md = 0; run.hp = Math.min(maxHp(run), run.hp + Math.max(0, maxHp(run) - hp)); rebuild(G); if (o.breath) breathe(G, o.breath); if (run.metals.includes('seek')) look(run);
 }
 const mistings = (run, n, all) => { const a = Object.keys(D.MIST).filter(k => !D.MIST[k].off && !run.metals.includes(k) && (all || !D.MIST[k].rare || rnd(run) < .12)), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(rnd(run) * a.length), 1)[0]); return o; };
 const ferrings = (run, n) => { const a = Object.keys(D.MINDS), o = []; const tw = a.filter(k => run.metals.some(m => TWIN[m] === k)); if (tw.length && rnd(run) < .55) { const t9 = tw[Math.floor(rnd(run) * tw.length)]; o.push(t9); a.splice(a.indexOf(t9), 1); } while (o.length < n && a.length) o.push(a.splice(Math.floor(rnd(run) * a.length), 1)[0]); return o; };
@@ -765,7 +765,7 @@ function kill(G, e) {
   if (S.goldk && R() < S.goldk / CR.n) drop(G, e.x, e.y, 'coin', 1); if (e.ven > 0) { const v = e.ven * .5; for (const o of G.en) if (!o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 95) o.ven = Math.min(base(G) * 12, (o.ven || 0) + v); G.fx('venom', e.x, e.y); }
   if (R() < .07 / CR.n || e.elite) drop(G, e.x, e.y, 'coin', e.elite ? (D.perk(run.build, 'dish') ? 14 : 7) : 1);
   if (R() < .006 / CR.n) drop(G, e.x, e.y, 'heart', 1); if (e.elite && R() < .5) drop(G, e.x, e.y, 'flask', 1); else if (!e.boss && !e.sc && !e.up18 && !D.HOLLOW.has(e.s || e.k)) { const v9 = run.vd9 = (run.vd9 || 0) + 1; if (R() < VD9.p + Math.max(0, v9 - VD9.n) * .02) { run.vd9 = 0; drop(G, e.x, e.y, 'flask', 1); } }
-  if (e.elite && (e.last || (G.room.k === 'elite' && !G.champs && !G.marks.some(m => m.o) && !G.en.some(o => o.elite && !o.dead)))) drop(G, e.x, e.y, 'chest', 1);
+  if (e.elite && (e.last || (G.room.k === 'elite' && !G.champs && !G.marks.some(m => m.o) && !G.en.some(o => o.elite && !o.dead)))) { drop(G, e.x, e.y, 'chest', 1); spikeDown(G, e); }
   if (e.k === 'cube') for (let i = 0; i < 2; i++) { const m = foe(G, 'mini', e.x + i * 16 - 8, e.y); if (m) { m.kx = (i ? 1 : -1) * 160; } }
   if (e.k === 'bomb' && e.st === 'fuse') G.zones.push({ x: e.x, y: e.y, r: 74, t: .12, foe: true });
   if (S.popcorn && !e.popped) for (let i = 0, a = R() * TAU; i < S.popcorn && G.sh.length < 250; i++) shot(G, e.x, e.y, a + i * TAU / S.popcorn, .5, { gen: 1, skip: e.id, life: .6 });
@@ -778,6 +778,8 @@ function keyDown(G, x, y) {
   if (!best) { best = { x: W / 2, y: H / 2 }; pushOut(G, best, 30); offPit(G, best, 34); } clearOf(G, best);
   G.gems.push({ k: 'bkey', v: 1, x: x0, y: y0, vx: 0, vy: 0, t: 0, go: false, stay: 1, z: 0, fly: { x: x0, y: y0, X: best.x, Y: best.y, t: 0, l: .62 } });
 }
+// a champion may leave a Hemalurgic spike behind: now and then the first, always the second, and never twice in a world. It waits where it fell
+function spikeDown(G, e) { const run = G.run, f = Math.floor(run.wave / WAVES); if (run.mode === 'daily' || run.pro || run.last || (run.spiked || 0) > 1 || run.spkF === f || maxHp(run) < 3 || !run.spiked && R() > .4) return; run.spkF = f; const g = { k: 'spike', v: 1, x: clamp(e.x, 50, G.w - 50), y: clamp(e.y, 60, G.h - 60), vx: 0, vy: 0, t: 0, go: false, stay: 1 }; clearOf(G, g); G.gems.push(g); G.fx('spikeat', g.x, g.y); }
 function drop(G, x, y, k, v) { if (k === 'note' && G.run.mode === 'boss') return; if (k === 'flask' && !holds(G.run, 'metal')) { k = 'coin'; v = 3; }  if (k === 'heart' && (omen(G.run) === 'hungry' || G.run.odd === 'rich' || G.run.heat > 1 && R() < .5)) return; if (k === 'flask' && G.run.kit && typeof v !== 'string') v = flaskId(G.run); if (k === 'flask' && !G.run.kit && (kn(G.run) < 1 || !been(G.run, 0, 3)) || k === 'key' && kn(G.run) < 1) return; if (k === 'key' && !D.ON.keys) { k = 'coin'; v = 4; }
   if (k === 'xp' && G.gems.length > 160) { const g = G.gems.find(q => q.k === 'xp'); if (g) { g.v += v; return; } }
   if (k === 'bkey') return keyDown(G, x, y);
@@ -1543,6 +1545,7 @@ function take(G, g) {
   if (G.state === 'play' && G.sh.length < 200) { const e = g.k === 'xp' && G.S.gemshot && R() < .5 || g.k === 'coin' && G.S.coinshot ? nearest(G, G.p.x, G.p.y, 420) : null; if (e) { const a = Math.atan2(e.y - G.p.y, e.x - G.p.x); for (let i = 0; i < (g.k === 'coin' ? 3 : 1); i++) shot(G, G.p.x, G.p.y, a + (i - (g.k === 'coin' ? 1 : 0)) * .25, .7, { hom: 1 }); } }
   const drew = g.k === 'coin' && breatheIn(G, ord(run) ? surgeCost(run, 0) * .025 : .4); if (drew) G.fx('sip', G.p.x, G.p.y); if (g.k === 'coin') { const T9 = G.S.tr; G.p.sk = G.t; let n = Math.max(1, Math.round(g.v * G.S.coin)); if (T9.sandal && (run.s10 = (run.s10 || 0) + 1) % 10 === 0) n += T9.sandal; run.coins += n; if (!drew && onRoshar(run)) run.chg = (run.chg || 0) + n; run.gold = (run.gold || 0) + n; if (run.coins > 30) vowBroken(run, 'poor', G); }
   if (g.k === 'page') { const id = g.v; if (!run.open.includes(id)) run.open.push(id); if (run.pool && !run.pool.includes(id)) run.pool.push(id); G.fx('learn', g.x, g.y, id); }
+  if (g.k === 'spike') { G.fx('spikeq', g.x, g.y); return; }
   if (g.k === 'gear') { (G.found || (G.found = [])).push(g.v); }
   if (g.k === 'heart' && G.S.leg.gold && run.hp >= maxHp(run) && (run.gm || 0) < 3) { run.gm = (run.gm || 0) + 1; G.fx('stored', g.x, g.y, run.gm); }
   if (g.k === 'heart' && G.S.tr && G.S.tr.bangle) G.bg9 = G.t;
