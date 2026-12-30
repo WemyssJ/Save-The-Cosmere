@@ -738,7 +738,7 @@ const LIVES = [
   { pira: [0, 8], spro: [1, 4.5], cann: [2, 4], midn: [3, 3], mate: [5, 2.5] }
 ];
 // Newer enemies and champions wait here until their picture is in ui/ (e_<id>.webp, with its entry in PICS). Add the id to DRAWN and it joins its world
-const DRAWN = [];
+const DRAWN = ['zuzu'];
 const LATER = { lurch: [0, 3, 2.5], sarch: [1, 2, 3.5], straw: [2, 2, 3], puls: [3, 4, 2.2], deye: [4, 2, 2], aond: [5, 3, 3], magn: [6, 5, 2.2], snar: [7, 3, 3], zeph: [8, 3, 3] }, MINI2 = [];
 const SECOND = [
   { k: 'mDuel', mv: ['step', 'twice', 'step', 'cleave'], line: 'He sends flowers to the families' },
