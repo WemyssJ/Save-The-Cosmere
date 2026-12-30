@@ -553,13 +553,13 @@ const LEARNT = { near: ['Spiked plate', 'Hits up close do a third less'], far: [
 const BOSSES = {
   static: { name: 'A Steel Inquisitor', col: '#a9b8d8', r: 40, arm: .85, ph: [['axes', 'coins', 'slam', 'dashes'], ['pull', 'axes', 'dashes', 'coins', 'slam'], ['dashes', 'pull', 'axes', 'slam', 'coins', 'dashes', 'star']] },
   dial: { name: 'The Old Chasmfiend', col: '#9a7ad8', r: 56, arm: .85, tough: .94, ph: [['claw', 'ram', 'bellow', 'brood'], ['claw', 'tail', 'ram', 'bellow'], ['ram', 'claw', 'bellow', 'tail', 'ram', 'brood', 'frenzy']] },
-  mother: { name: 'One of Kalad\'s Phantoms', col: '#d8c9a4', r: 52, arm: .95, tough: .9, ph: [['fists', 'ribbons', 'rubble'], ['fists', 'grasp', 'ribbons', 'stomp'], ['stomp', 'fists', 'ribbons', 'rubble', 'fists', 'grasp', 'ringfall']] },
-  fuse: { name: 'The Set\'s Chimera', col: '#e0705a', r: 42, arm: .9, tough: .85, ph: [['pounce', 'flank', 'spikes', 'howl'], ['pounce', 'bubble', 'spikes', 'flank', 'howl'], ['flank', 'pounce', 'bubble', 'spikes', 'pounce', 'howl', 'thrice']] },
+  mother: { name: 'One of Kalad\'s Phantoms', col: '#d8c9a4', r: 52, arm: .95, tough: .8, ph: [['fists', 'ribbons', 'rubble'], ['fists', 'grasp', 'ribbons', 'stomp'], ['stomp', 'fists', 'ribbons', 'rubble', 'fists', 'grasp', 'ringfall']] },
+  fuse: { name: 'The Set\'s Chimera', col: '#e0705a', r: 42, arm: .9, tough: .9, ph: [['pounce', 'flank', 'spikes', 'howl'], ['pounce', 'bubble', 'spikes', 'flank', 'howl'], ['flank', 'pounce', 'bubble', 'spikes', 'pounce', 'howl', 'thrice']] },
   retr: { name: 'Retribution', col: '#ffcf5a', r: 92, arm: 1, ph: [['handfall', 'toll', 'swipe', 'voidrain', 'handfall', 'cage'], ['handfall', 'swipe', 'spears', 'toll'], ['handfall', 'swipe', 'spears', 'cage']] },
-  alonoe: { name: 'The Eldest of the Ire', col: '#cfeaff', r: 42, arm: .95, tough: .96, ph: [['sign', 'conduit', 'cage', 'toll'], ['sign', 'cage', 'sweep', 'conduit', 'toll'], ['conduit', 'sign', 'cage', 'sweep', 'sign', 'toll', 'orrery']] },
+  alonoe: { name: 'The Eldest of the Ire', col: '#cfeaff', r: 42, arm: .95, tough: .92, ph: [['sign', 'conduit', 'cage', 'toll'], ['sign', 'cage', 'sweep', 'conduit', 'toll'], ['conduit', 'sign', 'cage', 'sweep', 'sign', 'toll', 'orrery']] },
   shanay: { name: 'A Heavenly One', col: '#ff8a5a', r: 40, arm: .9, tough: .74, ph: [['stoop', 'spears', 'voidrain'], ['stoop', 'flank', 'spears', 'voidrain'], ['spears', 'stoop', 'voidrain', 'flank', 'stoop', 'skyfall']] },
-  shade: { name: 'The Oldest Shade', col: '#dfe8f0', r: 46, arm: 1, tough: .86, ph: [['shades', 'wail', 'arms'], ['wail', 'grasp', 'shades', 'snuff'], ['grasp', 'wail', 'shades', 'arms', 'snuff', 'wail', 'closing']] },
-  eater: { name: 'The Spore Eater', col: '#ff5a5a', r: 44, arm: .95, tough: .8, ph: [['spines', 'sow', 'sweep'], ['sow', 'spines', 'grasp', 'squall'], ['squall', 'spines', 'sow', 'sweep', 'thicket']] },
+  shade: { name: 'The Oldest Shade', col: '#dfe8f0', r: 46, arm: 1, tough: .92, ph: [['shades', 'wail', 'arms'], ['wail', 'grasp', 'shades', 'snuff'], ['grasp', 'wail', 'shades', 'arms', 'snuff', 'wail', 'closing']] },
+  eater: { name: 'The Spore Eater', col: '#ff5a5a', r: 44, arm: .95, tough: .78, ph: [['spines', 'sow', 'sweep'], ['sow', 'spines', 'grasp', 'squall'], ['squall', 'spines', 'sow', 'sweep', 'thicket']] },
   null: { name: 'A Midnight Shadow', col: '#b9b0ff', r: 52, arm: 1, ph: [['shades', 'snuff', 'arms', 'spiral'], ['shades', 'sweep', 'arms', 'snuff', 'toll'], ['arms', 'shades', 'sweep', 'spiral', 'shades', 'snuff', 'footsteps']] }
 };
 // What can be behind a door. quiet rooms have nothing to fight.

@@ -171,6 +171,8 @@ const RUSH = root.RUSH9 || [1.7, 2.1], dp = run => run.mode === 'boss' ? RUSH[0]
 const sector = run => Math.floor(run.wave / WAVES), isBoss = run => run.room.k === 'boss';
 // ordinary enemies stop outgrowing you: a late room is dangerous because of what is in it, not because it takes long. Bosses keep all of theirs
 const lateHp = (run, o) => o && o.mini ? 1 : 1 / (1 + Math.max(0, dp(run) - 4) * .05);
+// bosses, floor by floor, and how long each world's own waits between two moves
+const BHP9 = root.BHP9 || [36, 43, 60, 75, 88, 101], BRS9 = root.BRS9 || { alonoe: .5, mother: 1.42, fuse: 1.38, eater: 1.22, shade: .68 }, rest9 = (G, e) => (BRS9[e.b] || 1) * (1 - .07 * Math.max(0, Math.min(3, sector(G.run) - 2)));
 const hpAt = run => (run.tough9 || 1) * (run.wave < WAVES && run.wpn === 'spear' ? .86 : 1) * (run.wave < WAVES ? T.f1 || FIRST9 : 1) * (run.odd === 'rush' ? Math.pow(.74, sector(run)) : 1) * (T.b || 10) * (D.INHAND[run.wpn] ? .8 : 1.08) * (1 + T.lin * dp(run)) * (1 + Math.min(T.gr === undefined ? .3 : T.gr, dp(run) * .022)) * ease(run) * Math.pow(T.hp, Math.min(dp(run), 11) + Math.max(0, dp(run) - 11) * (T.lx || 1.02)) * (1 + run.heat * .08) * (run.twist === 'rich' ? 1.5 : 1);
 function stock(run) {
   const ids = roll(run, 4, null, 0, 1), price = id => Math.round((D.item(id).tier * 14 + 18) * (1 + dp(run) * .07));
@@ -461,7 +463,7 @@ function aiming(G, dt) { const o = G.obj, p = G.p; if (!o || o.done) return; if 
 function muster(G, boss) { // who is here
   const run = G.run, room = G.room; if (room.k === 'rescue') G.soul = { x: W / 2, y: H * .45, hp: 5, max: 5, t: 0 };
   if (boss) { spawnBoss(G); if (Math.hypot(G.boss.x - G.p.x, G.boss.y - G.p.y) < 330) { G.boss.x = clamp(W - G.p.x, 130, W - 130); G.boss.y = clamp(H - G.p.y, 150, H - 170); } }
-  else { if (run.riv && !run.riv.met && room.k === 'fight' && sector(run) >= run.riv.at && run.map.cleared > 1 && !(run.map.cells[run.map.at].bk)) G.riv = run.riv; else if (run.hunt > 0 && room.k === 'fight' && !(run.map.cells[run.map.at].bk) && --run.hunt === 0) G.hunt = 1; const n = Math.round(CR.n * (T.q + dp(run) * T.qd) * [(world(run) === 3 ? 1.18 : 1) * (T.n1 || .95), .86, .94, .94, .9, .9][Math.min(5, sector(run))] * ease(run) * (run.twist === 'dark' ? 1.5 : 1) * (run.odd === 'double' ? 1.75 : run.odd === 'giant' ? .55 : 1) * (run.curses.includes('horde') ? 1.25 : 1) * (run.items.xhorde ? 1.5 : 1) * (1 + run.heat * .05)); G.left = G.total = Math.round((G.riv ? Math.max(4, Math.round(n * .4)) : n) * ({ few: .67, many: 1.330 }[omen(run)] || 1)); G.champs = G.riv ? 0 : run.heat > 2 && room.k !== 'elite' ? 1 : room.k === 'elite' ? 1 + (dp(run) > 9 ? 1 : 0) : run.twist === 'elite' || (dp(run) > 3 && rnd(run) < .25) ? 1 : 0; }
+  else { if (run.riv && !run.riv.met && room.k === 'fight' && sector(run) >= run.riv.at && run.map.cleared > 1 && !(run.map.cells[run.map.at].bk)) G.riv = run.riv; else if (run.hunt > 0 && room.k === 'fight' && !(run.map.cells[run.map.at].bk) && --run.hunt === 0) G.hunt = 1; const n = Math.round(CR.n * (T.q + dp(run) * T.qd) * [(world(run) === 3 ? 1.18 : 1) * (T.n1 || .95), .86, .94, 1, 1.16, 1.28][Math.min(5, sector(run))] * ease(run) * (run.twist === 'dark' ? 1.5 : 1) * (run.odd === 'double' ? 1.75 : run.odd === 'giant' ? .55 : 1) * (run.curses.includes('horde') ? 1.25 : 1) * (run.items.xhorde ? 1.5 : 1) * (1 + run.heat * .05)); G.left = G.total = Math.round((G.riv ? Math.max(4, Math.round(n * .4)) : n) * ({ few: .67, many: 1.330 }[omen(run)] || 1)); G.champs = G.riv ? 0 : run.heat > 2 && room.k !== 'elite' ? 1 : room.k === 'elite' ? 1 + (dp(run) > 9 ? 1 : 0) : run.twist === 'elite' || (dp(run) > 3 && rnd(run) < .25) ? 1 : 0; }
 }
 // ---- chasms
 const FLY = { swarm: 1, ghost: 1, dart: 1, ring: 1, boss: 1 };
@@ -656,7 +658,7 @@ function rebuild(G) { // after a pick
   G.buds.forEach((b, i) => { b.kept = 0; b.i = i; });
 }
 function spawnBoss(G) {
-  const s = sector(G.run), k = G.run.pro || G.run.last ? 'retr' : D.SECTORS[world(G.run)].boss, b = D.BOSSES[k], hp = hpAt(G.run) * (T.bh || [root.BH9 || 30, 41, 63, 88, 112, 134])[Math.min(5, s)] * (b.tough || 1) * ([.9, .95][kn(G.run)] || 1); // gentler while you are still learning
+  const s = sector(G.run), k = G.run.pro || G.run.last ? 'retr' : D.SECTORS[world(G.run)].boss, b = D.BOSSES[k], hp = hpAt(G.run) * (T.bh || BHP9)[Math.min(5, s)] * (b.tough || 1) * ([.9, .95][kn(G.run)] || 1); // gentler while you are still learning
   const e = { id: G.uid++, k: 'boss', b: k, name: b.name, col: b.col, x: W / 2, y: 190, vx: 0, vy: 0, r: b.r, hp, max: hp, sp: 46, boss: true, t: 0, mv: -1, mt: 2, st: '', flash: 0, burn: 0, chill: 0, kx: 0, ky: 0, born: 1 };
   if (omen(G.run) === 'forge9') e.hp = e.max *= 1.35; if (k !== 'retr' && G.run.kit) e.tm = Math.floor(R() * 3);
   G.en.push(e); G.boss = e; G.fx('bossin', e.x, e.y, e);
@@ -1267,7 +1269,7 @@ const next9 = (G, e) => { if (!e.bag9 || !e.bag9.length) { const L = (MV9[e.s] |
 function miniAI(G, e, dt) { e.lvl = sector(G.run); if (!e.mp9) { e.mp9 = 1; e.ph = 0; } if (!e.ph && e.hp < e.max * .5) { e.ph = 1; e.ultD = 1; e.mst = ''; e.z = 0; e.mt = .4; e.open = 0; wave(G, e.x, e.y, 300, { hit: 1, max: 240 }); G.fx('minirage', e.x, e.y, e); }
   if (e.open > 0) { e.open -= dt; e.vx *= .8; e.vy *= .8; return true; }
   if (e.ph && !e.rival && !e.mst && e.mt < .5 && UWHO[e.s] && ((e.ultT = (e.ultT === undefined ? 30 : e.ultT) - dt) <= 0 || e.ultD)) { e.ultD = 0; e.ultT = hard9(G, e) ? 17 : 30; e.mst = 'ult'; e.u = 0; e.n = 0; }
-  windup(G, e, e.mst, dt); if (e.mst) { const M = MOVES[e.mst]; e.u += dt; M.f(G, e, e.u, dt); if (e.u > M.d) { e.mst = ''; e.z = 0; e.tele = 0; e.mt = (2.300 - e.ph * .7) * ([1.120, 1.050][kn(G.run)] || 1); if (hard9(G, e)) { e.cn9 = (e.cn9 || 0) + 1; e.mt = !e.ph ? 1.45 : e.cn9 % 2 ? .3 : 1.15; } } else if (!M.own) { e.vx *= .9; e.vy *= .9; } return true; }
+  windup(G, e, e.mst, dt); if (e.mst) { const M = MOVES[e.mst]; e.u += dt; M.f(G, e, e.u, dt); if (e.u > M.d) { e.mst = ''; e.z = 0; e.tele = 0; e.mt = rest9(G, e) * (2.300 - e.ph * .7) * ([1.120, 1.050][kn(G.run)] || 1); if (hard9(G, e)) { e.cn9 = (e.cn9 || 0) + 1; e.mt = !e.ph ? 1.45 : e.cn9 % 2 ? .3 : 1.15; } } else if (!M.own) { e.vx *= .9; e.vy *= .9; } return true; }
   { const p = G.p, dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1; // round the pillars, and hurry when far away
     if (d > 300) { e.x += dx / d * e.sp * .9 * dt; e.y += dy / d * e.sp * .9 * dt; }
     for (const q of G.pil) { const ax = q.x - e.x, ay = q.y - e.y, a = Math.hypot(ax, ay) || 1; if (a < e.r + q.r + 16 && ax * dx + ay * dy > 0 && a < d) { const c = dx * ay - dy * ax, k = Math.abs(c) < 1 ? (e.id % 2 ? 1 : -1) : c > 0 ? 1 : -1; e.x += ay / a * k * e.sp * 1.5 * dt; e.y -= ax / a * k * e.sp * 1.5 * dt; } } }
@@ -1427,28 +1429,28 @@ function sporeTick(G, dt) { const run = G.run, p = G.p, sea = onSea(G) && !(quie
 // ================================================================ Threnody
 // The dead drift about and do no harm, until somebody breaks one of the Simple Rules: running, fire, or blood. Then the near ones turn red and go for whoever did it. That is you, or them
 const forest = G => D.SECTORS[world(G.run)].env === 'forest' && !G.run.pro && !G.run.last;
-function rouse(G, z, t, who) { if (z.gone > 0) return; if (!(z.a > 0)) G.fx('rouse', z.x, z.y, z); z.a = Math.max(z.a || 0, t); z.at = who; }
+function rouse(G, z, t, who) { if (z.gone > 0 || G.sated > 0 && who === G.p) return; if (!(z.a > 0)) G.fx('rouse', z.x, z.y, z); z.a = Math.max(z.a || 0, t); z.at = who; }
 function rule(G, x, y, r, t, who) { if (G.shd && G.state === 'play') for (const z of G.shd) if (Math.hypot(z.x - x, z.y - y) < r) rouse(G, z, t, who); }
 function shades(G, dt) {
   if (!forest(G) || quiet(G.room.k) && G.room.k !== 'boss') return; const p = G.p, run = G.run;
   if (!G.shd) { G.shd = []; const n = G.boss ? 2 : 1 + Math.min(3, Math.floor(dp(run) / 5) + (kn(run) > 1 ? 1 : 0)); for (let i = 0; i < n; i++) { let x = W / 2, y = H / 2; for (let k = 0; k < 30; k++) { x = 60 + R() * (W - 120); y = 70 + R() * (H - 140); if (Math.hypot(x - p.x, y - p.y) > 190) break; } G.shd.push({ id: i, x, y, vx: 0, vy: 0, t: R() * 9, ph: R() * TAU, a: 0, r: 15, gone: 0, hc: 0 }); }
     G.sil = G.boss ? [[.5, .5], [.24, .72], [.76, .72]].map(([x, y]) => ({ x: x * W, y: y * H, r: 58, cd: 0 })) : [{ x: W * .5, y: H * .5, r: 58, cd: 0 }]; for (const c of G.sil) { for (const o of G.pil) { const q = Math.hypot(o.x - c.x, o.y - c.y); if (q < o.r + 62) { c.x = clamp(c.x + (q ? (c.x - o.x) / q : 1) * (o.r + 70 - q), 70, W - 70); c.y = clamp(c.y + (q ? (c.y - o.y) / q : 0) * (o.r + 70 - q), 80, H - 80); } } if (inPit(G, c.x, c.y, 40)) c.off = 1; } G.sil = G.sil.filter(c => !c.off); }
-  if (G.state !== 'play') { for (const z of G.shd) { z.a = 0; z.fade = Math.min(1, (z.fade || 0) + dt * 1.5); } return; }
-  if (p.dash > 0 && !G.ran) { G.ran = 1; rule(G, p.x, p.y, 135, 1.9, p); } else if (p.dash <= 0) G.ran = 0; // running
+  if (G.sated > 0) G.sated -= dt; if (G.state !== 'play') { for (const z of G.shd) { z.a = 0; z.fade = Math.min(1, (z.fade || 0) + dt * 1.5); } return; }
+  if (p.dash > 0 && !G.ran) { G.ran = 1; rule(G, p.x, p.y, 118, 1.6, p); } else if (p.dash <= 0) G.ran = 0; // running
   if ((G.fireT = (G.fireT || 0) - dt) <= 0) { G.fireT = .4; for (const e of G.en) if (!e.dead && e.burn > 0) rule(G, e.x, e.y, 250, 1.4, e); } // fire
   for (const c of G.sil) if (c.cd > 0) c.cd -= dt; if (G.ring9 > 0) G.ring9 -= dt;
   const B = G.boss; if (B && B.b === 'shade' && !B.dead && B.st !== 'ult' && !(B.open > 0) && !(B.stag > 0)) for (const c of G.sil) if (c.cd <= 0 && Math.hypot(B.x - c.x, B.y - c.y) < c.r + 6) { c.cd = 15; B.st = ''; B.sweep = null; opened(G, B, 2.6); G.fx('silver', c.x, c.y, { r: 150 }); break; }
   for (const z of G.shd) { z.t += dt; if (z.hc > 0) z.hc -= dt; if (z.gone > 0) { if ((z.gone -= dt) <= 0) { const s = Math.floor(R() * 4); z.x = s < 2 ? (s ? W + 20 : -20) : R() * W; z.y = s < 2 ? R() * H : s === 2 ? -20 : H + 20; z.a = 0; } continue; }
     if (z.a > 0) z.a -= dt; let tx, ty, sp; const T0 = z.a > 0 ? z.at && !z.at.dead ? z.at : null : null;
     if (z.a > 0 && !T0) z.a = Math.min(z.a, .3);
-    if (T0) { tx = T0.x; ty = T0.y; sp = 90 + Math.min(60, dp(run) * 3.2) + (z.id % 3) * 12; } else { tx = W / 2 + Math.cos(z.t * .13 + z.ph) * W * .4; ty = H / 2 + Math.sin(z.t * .17 + z.ph * 2) * H * .4; sp = 24; }
+    if (T0) { tx = T0.x; ty = T0.y; sp = 82 + Math.min(46, dp(run) * 2.4) + (z.id % 3) * 12; } else { tx = W / 2 + Math.cos(z.t * .13 + z.ph) * W * .4; ty = H / 2 + Math.sin(z.t * .17 + z.ph * 2) * H * .4; sp = 24; }
     const q = Math.hypot(tx - z.x, ty - z.y) || 1; let vx = (tx - z.x) / q * sp, vy = (ty - z.y) / q * sp;
     z.vx += (vx - z.vx) * Math.min(1, dt * (T0 ? 4 : 1.5)); z.vy += (vy - z.vy) * Math.min(1, dt * (T0 ? 4 : 1.5)); z.x += z.vx * dt; z.y += z.vy * dt;
     for (const c of G.sil) { const dx = z.x - c.x, dy = z.y - c.y, l = Math.hypot(dx, dy) || 1; if (l < c.r + 12) { z.x = c.x + dx / l * (c.r + 12); z.y = c.y + dy / l * (c.r + 12); if (z.a > 0 && !(z.sz > 0)) { z.sz = .5; G.fx('sizzle', z.x, z.y); } } } if (z.sz > 0) z.sz -= dt;
     for (const o of G.shd) if (o !== z && !(o.gone > 0)) { const dx = z.x - o.x, dy = z.y - o.y, l = Math.hypot(dx, dy) || 1; if (l < 34) { z.x += dx / l * 40 * dt; z.y += dy / l * 40 * dt; } }
     if (!(z.a > 0)) continue; const dp1 = Math.hypot(p.x - z.x, p.y - z.y);
     if (run.silver && !(G.ring9 > 0) && dp1 < 74) { G.ring9 = 9; G.fx('silver', p.x, p.y, { r: 130 }); for (const o of G.shd) if (!(o.gone > 0) && Math.hypot(o.x - p.x, o.y - p.y) < 130) { o.gone = 12; o.a = 0; G.fx('laid', o.x, o.y, o); } if (B && B.b === 'shade' && Math.hypot(B.x - p.x, B.y - p.y) < 130 + B.r) hurt(G, B, base(G) * 8); continue; }
-    if (z.at === p && dp1 < p.r + 9 && p.dash <= 0 && ouch(G, 'ghost')) z.a = 0; // one touch, and it has had what it wanted
+    if (z.at === p && dp1 < p.r + 9 && p.dash <= 0 && ouch(G, 'ghost')) { G.sated = 3.5; for (const o of G.shd) o.a = 0; } // one touch, and it has had what it wanted
     if (z.hc <= 0) for (const o of G.en) if (!o.dead && !o.under && !o.boss && Math.hypot(o.x - z.x, o.y - z.y) < o.r + 15) { z.hc = .4; G.fx('wither', o.x, o.y, o); hurt(G, o, Math.max(base(G) * .9, hpAt(run) * .4), 'riot'); break; }
   }
 }
@@ -1502,7 +1504,7 @@ function update(G, dt, inp) { if (G.state === 'play') { if (G.boss ? G.t > 45 : 
     if (!G.boss) {
       const d = dp(run); G.spawn -= dt; aiming(G, dt); if (G.state !== 'play') return;
       if (!G.lull && !G.obj && G.total > 9 && G.left > 0 && G.left < G.total * .5 && G.en.length < 4) { G.lull = 1; G.spawn = 1.500; }
-      if (G.left > 0 && G.spawn <= 0) { G.spawn = 1 / Math.min(8, (1.5 + d * .17) * (run.twist === 'dark' ? 1.4 : 1)); if (G.en.length < Math.min(13, 9 + d * .5) * (CR.at + .08 * Math.floor(G.run.wave / WAVES) - (G.run.wave < WAVES ? (root.AT9 === undefined ? -.03 : root.AT9) : 0))) { if (d >= 4 && G.left > 5 && R() < .11 + Math.min(.14, Math.max(0, d - 9) * .014) + (run.heat > 5 ? .1 : 0) && squad(G)) { G.spawn += .8; } else { mark(G, choose(G)); G.left--; } if (G.en.length < Math.min(7, 3 + d * .4) * CR.at && G.left > 0) { mark(G, choose(G)); G.left--; } } }
+      if (G.left > 0 && G.spawn <= 0) { G.spawn = 1 / Math.min(8, (1.5 + d * .17) * (run.twist === 'dark' ? 1.4 : 1)); if (G.en.length < Math.min(13, 9 + d * .5) * (CR.at + .08 * Math.floor(G.run.wave / WAVES) + .1 * Math.max(0, Math.floor(G.run.wave / WAVES) - 2) - (G.run.wave < WAVES ? (root.AT9 === undefined ? -.03 : root.AT9) : 0))) { if (d >= 4 && G.left > 5 && R() < .11 + Math.min(.14, Math.max(0, d - 9) * .014) + (run.heat > 5 ? .1 : 0) && squad(G)) { G.spawn += .8; } else { mark(G, choose(G)); G.left--; } if (G.en.length < Math.min(7, 3 + d * .4) * CR.at && G.left > 0) { mark(G, choose(G)); G.left--; } } }
       if (G.room.k === 'elite' && !G.mini && G.t > .9 && !G.marks.some(m => m.o && m.o.mini)) { const M = mini9(run); if (M) { let x = W / 2, y = H * .3; for (let i = 0; i < 40 && (Math.hypot(x - p.x, y - p.y) < 190 || inPit(G, x, y, 40) || hitPillar(G, x, y, 40)); i++) { x = 70 + R() * (W - 140); y = 90 + R() * (H - 180); } G.champs = 0; G.left = Math.min(G.left, Math.round(G.total * .4)); G.marks.push({ k: M.k, x, y, t: .9, o: { elite: true, mini: M } }); } }
       if (G.riv && !G.rv0) { G.rv0 = 1; G.left = Math.round(G.left * .6); G.total = Math.round(G.total * .6); } if (G.riv && !G.riv.met && G.t > 2.200 && !(G.left > 0) && !G.champs && !G.marks.length && !G.en.some(e => !e.dead)) { const q = G.riv; /* a duel: Sevrin waits until the two of you are alone */ q.met = 1; let x = W / 2, y = 90; for (let i = 0; i < 40 && (Math.hypot(x - p.x, y - p.y) < 210 || inPit(G, x, y, 40) || hitPillar(G, x, y, 40)); i++) { x = 70 + R() * (W - 140); y = 90 + R() * (H - 180); } G.rivOn = 1; G.marks.push({ k: 'mR' + q.w, x, y, t: 1, o: { elite: true, riv: q, mini: { k: 'mR' + q.w, mv: D.RIVAL[q.w], line: q.say } } }); }
       if (G.champs > 0 && G.left < G.total * .6) { G.champs--; let k = choose(G); if (['bomb', 'swarm', 'tank', 'worm', 'mini'].includes(D.FOES[k].as || k)) k = Object.keys(D.LIVES[world(run)])[0]; mark(G, k, { elite: true }); if (!G.marks.some(m => m.o)) G.champs++; }
