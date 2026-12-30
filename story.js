@@ -19,9 +19,9 @@ const Story = {
   intro: [
     'Retribution did this to you. He\'s a god, he wants every world there is, and he left you for dead. That was careless of him. What do I call you?',
     '{n}. Good. He cut the bond with your spren. He took your Breaths, your Blade, your gear. But you were born Mistborn, and nobody can take that.',
-    'Only one sword can kill him. It\'s called Nightblood. I hid it on one of the worlds along the way, and he burned the place out of my memory.',
-    'There are seven worlds between here and him. Beat the boss of each one, and a little more of my memory comes back.',
-    'You have your metals to start with. Every world will give you something else, and you keep all of it. He\'s waiting at the end of the seventh.'
+    'Only one sword can kill him. It\'s called Nightblood, and I hid it somewhere very clever. I can\'t remember where. He stole the memory out of my head.',
+    'So we search. There are seven worlds. Beat the boss of each one, and a little more of my memory comes back.',
+    'Every world has a power of its own. Pick them up as we go, and keep them all. You have your metals to start with. When we find the sword, we go and find him.'
   ],
   // what a Shard says as you come to its world, when it sees the boss, when the boss falls, and when you do.
   // The first line for each world answers a line from the books, which is shown above it.
@@ -176,7 +176,7 @@ const Story = {
 // what he says while you find out that you cannot hurt him
 Story.pro = ['There you are. I\'d allowed for this.', 'Oh, that one stung. How novel.', 'They told me I could never leave Roshar. Look at me. Do I look bound to you?', 'I\'m done with these games.', 'You were very nearly a problem. I\'ll leave you nothing to be one with.', 'Leave the body where it falls. It\'s finished.', 'Oh dear. Is that who I think it is?', 'Still breathing. Then he hasn\'t won yet.'];
 // The sword. It is thrilled to be here
-Story.sword = { find: ['The umbrella stand', 'I have it. {n}, I HAVE it. I remember. I wanted to put it where no thief would ever look, and a thief is only a man who thinks he\'s clever. So I put it somewhere stupid. It\'s in the umbrella stand, in the tavern. It\'s been there for the whole of this story.', 'The innkeeper says that it kept asking the umbrellas if they were evil.'],
+Story.sword = { here: ['There it is. This is what happens when people draw it and don\'t know when to stop. The sheath is on the floor, {n}. Put that on first, please.', 'Bad news. Retribution knows that trick. It\'s the sword he used to take up the power, back when he became Odium. Long story. Believe me.', 'Bad news. {f} knows that trick. It\'s the sword that emptied the throne in the first place. Long story. Believe me.'],
   draw: ['Oh, are we doing it? We\'re doing it! Are they evil? They look evil.', 'Hello! I was having a nap. Who are we destroying?', 'Are they evil? I\'m supposed to destroy evil. I\'m very good at it. I\'m still not sure what it is, but you can just point.', 'I like you. You use me. Vasher keeps me in the sheath, and he says it\'s for my own good, and I don\'t think that he likes evil things being destroyed as much as I do.'],
   dry: ['I\'m still a bit hungry. You don\'t need all of those hearts, do you?', 'You\'ve run out. That\'s all right! I\'ll just have some of you.', 'You\'ve gone a funny colour. Is that evil? Should I check?'],
   away: ['Aw. We were being so good.', 'All right. I\'ll be in here. In the dark. It\'s fine.', 'Did we get them all? I think we got them all.'] };
