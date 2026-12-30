@@ -457,6 +457,7 @@ body:has(#ov>.ov) #xp{visibility:hidden}
 .shd>div{overflow:visible!important}.wake{background:#fff6d0!important;animation:wk 1.6s ease-in both!important}.wake::before{display:none}@keyframes wk{0%{background:#fff6d0}45%{background:#050409}100%{background:#050409}}
 .ins{width:min(calc(var(--vw)*50),calc(var(--vh)*25),210px)}.shin .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #cutl{position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding:0 26px calc(var(--vh)*21);text-align:center}#cutl div{animation:ctl .9s both}@keyframes ctl{from{opacity:0;transform:translateY(8px)}}#cutl b{display:block;font:700 30px/1.1 Grenze,serif;color:#ffd45a;text-shadow:0 2px 0 #000,0 0 24px #ffb52a}#cutl p{margin:6px 0 0;font:italic 600 23px/1.35 "Alegreya Sans",serif;color:#fff6e0;text-shadow:0 1px 3px #000,0 0 14px #000}#cutl i{color:#c9c0e0;font-size:20px}
+body.arr #hud{opacity:0;pointer-events:none}#hud{transition:opacity .6s}.arr9>div{position:absolute;left:24px;right:24px;bottom:16%;text-align:center;color:#fff6e0;text-shadow:0 2px 14px #000,0 0 4px #000}.arr9::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#04060a00,#04060acc 60%);z-index:-1}.arr9{isolation:isolate}.arr9 h2{font-size:clamp(44px,calc(var(--vw)*15),72px);line-height:1;margin:0;color:#fff6e0}.arr9 p{font-size:22px;margin:8px 0 22px;color:#f0e4c8}.arr9 small{display:block;font:italic 500 17px "Alegreya Sans",serif;color:#d8bb78}.arr9 b{display:block;font-size:28px;color:#ffd98a;font-weight:600}.land .arr9>div{bottom:9%}.land .arr9 p{margin-bottom:12px}
 body.cut #hud{opacity:0;transition:opacity .8s;pointer-events:none}body.pro #map,body.pro #coins,body.pro #keys,body.pro #xp{visibility:hidden}
 .wake{background:#020104!important;animation:none!important}.eyes{animation:none!important}.eyes::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:#020104;animation:eye 3.2s ease-in-out both}@keyframes eye{0%{clip-path:ellipse(0 0 at 50% 50%);opacity:1}0%{opacity:1}35%{opacity:.55}50%{opacity:.95}100%{opacity:0}}
 .sgb span{overflow:visible}.sgb em{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);font:800 13px/1 "Alegreya Sans",sans-serif;letter-spacing:.01em;color:#fff;background:#0b0c18;border-radius:8px;padding:3px 7px;box-shadow:0 0 0 1.5px var(--o);white-space:nowrap}.sgb span svg.i{margin-top:-9px}
@@ -622,7 +623,7 @@ html.side{--sl:max(env(safe-area-inset-top,0px),18px);--sr:max(env(safe-area-ins
 .land .ov>div:has(>.orb){position:relative;padding-left:290px;min-height:calc(var(--vh)*92);justify-content:center}.land .ov>div>.fc.orb{position:absolute;left:20px;top:calc(var(--vh)*10);width:230px;height:230px}.land .ov>div:has(>.orb)>h2{position:absolute;left:20px;width:230px;top:calc(var(--vh)*10 + 226px)}
 .hpage .hh{flex:none;height:24px}.land .hs button{max-width:50px}.land .hpage{min-height:0}
 .hpage .stage{width:min(100%,220px,calc(var(--vh)*20.5))!important}.land .ov>div:has(.hpage) #pickh{width:49%;align-self:flex-end}.land .ov>div:has(.hpage) #x{width:49%;align-self:flex-start;margin-top:-61px}.land .hpage .hid .fc.big{width:72px;height:72px}.land .hpage{gap:4px}.land .ov>div:has(.hpage)>.bar{position:absolute;top:10px;right:14px;left:14px}.land .ov>div:has(.hpage){position:relative}
-.act{animation:none!important;opacity:1!important}.act span{display:inline-block;opacity:0;animation:wd .22s ease-out both}.act.now span{animation:none;opacity:1}@keyframes wd{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.act{animation:none!important;opacity:1!important}.act span,#hoid .wd i{opacity:0;animation:wd .7s linear both}#hoid .wd i{font-style:inherit}.act.now span{animation:none;opacity:1}@keyframes wd{from{opacity:0}to{opacity:1}}
 .fc.big.orb{width:min(310px,calc(var(--vh)*38));height:min(310px,calc(var(--vh)*38));margin:-8px auto -38px}.fc[data-f="hoid"]{transform:scale(1.36)}.fc.big.orb{transform:none}#hoid .fc[data-f="hoid"]{transform:scale(1.34)}.land .vo:has(.orb){grid-template-columns:270px 1fr}.land .vo .fc.orb{width:240px;height:240px;margin:-2px 0 -26px}.land .ov>div>.fc.orb{width:290px;height:290px;left:-10px;top:calc(var(--vh)*4)}
 .fc.big.orb{width:min(270px,calc(var(--vh)*33));height:min(270px,calc(var(--vh)*33));margin:-10px auto -32px}.vo.big3{gap:6px}.vo.big3 p{font-size:20px;line-height:1.4}.fgr.three{grid-template-columns:repeat(3,1fr)}.fgr.three .fcb{padding:5px!important}
 .sit{min-height:118px;display:grid;align-items:center}.sit .tale{text-align:center;font:italic 500 21px/1.42 "Alegreya",Georgia,serif;margin:0}.asks{display:grid;gap:8px}.asks button{min-height:50px!important;font-size:17px!important}.asks .nx9{--bk:url(ui/blue.webp)}#x{flex:none}#talk.soft{opacity:.92}
@@ -1063,15 +1064,15 @@ html.land #ov#ov .psr>div{display:grid!important;grid-template-columns:minmax(0,
 @media (min-width:400px){.rsh{gap:8px}}
 #hud #met.pz9::after,#hud #pow.pz9::after{content:attr(data-l);display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 17px/1 Grenze,serif;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000,0 0 8px #000,0 1px 2px #000;pointer-events:none}#hud #pow.pz9 canvas{width:100%;height:100%;display:block}
 </style>
-<script src="data.js?v=v0.1.98"></script>
-<script src="story.js?v=v0.1.98"></script><script src="safe.js?v=v0.1.98"></script>
-<script src="rooms.js?v=v0.1.98"></script><script src="engine.js?v=v0.1.98"></script>
-<script src="sound.js?v=v0.1.98"></script>
-<script src="art.js?v=v0.1.98"></script>
-<script src="paint.js?v=v0.1.98"></script>
-<script src="bossfx.js?v=v0.1.98"></script><script src="marks.js?v=v0.1.98"></script>
-<script src="spikefx.js?v=v0.1.98"></script>
-<script src="cards.js?v=v0.1.98"></script>
-<script src="offline.js?v=v0.1.98"></script>
-<script src="main.js?v=v0.1.98"></script>
+<script src="data.js?v=v0.1.99"></script>
+<script src="story.js?v=v0.1.99"></script><script src="safe.js?v=v0.1.99"></script>
+<script src="rooms.js?v=v0.1.99"></script><script src="engine.js?v=v0.1.99"></script>
+<script src="sound.js?v=v0.1.99"></script>
+<script src="art.js?v=v0.1.99"></script>
+<script src="paint.js?v=v0.1.99"></script>
+<script src="bossfx.js?v=v0.1.99"></script><script src="marks.js?v=v0.1.99"></script>
+<script src="spikefx.js?v=v0.1.99"></script>
+<script src="cards.js?v=v0.1.99"></script>
+<script src="offline.js?v=v0.1.99"></script>
+<script src="main.js?v=v0.1.99"></script>
 </body></html>

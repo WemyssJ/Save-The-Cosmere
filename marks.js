@@ -22,7 +22,7 @@ const Marks = (() => {
   let H = null, old = [], live = [], bits = [], wall = [], key = '', S = SURF.luthadel, rm = null, tmp = null, nCut = 0;
   const host = h => { H = h; };
   // a new room starts clean
-  function sync() { const q = H.room(); if (q !== rm) { rm = q; old = []; live = []; bits = []; wall = []; nCut = 0; } const k = H.key(); if (k !== key) { key = k; S = SURF[k] || SURF.luthadel; } }
+  function sync() { const q = H.room(); if (q !== rm) { rm = q; old = []; live = []; bits = []; wall = []; nCut = 0; moved.clear(); } const k = H.key(); if (k !== key) { key = k; S = SURF[k] || SURF.luthadel; } }
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(w)); c.height = Math.max(2, Math.ceil(h)); return c; };
   const inPit = (x, y) => (rm.pits || []).some(q => x > q[0] && x < q[0] + q[2] && y > q[1] && y < q[1] + q[3]);
   // new marks go in under the bodies that already lie there
@@ -79,18 +79,18 @@ const Marks = (() => {
   function chips(x, y, n, f, up) { if (H.low || H.calm) n = Math.ceil(n / 3); for (let i = 0; i < n && bits.length < 46; i++) { const a = R() * TAU, v = (40 + R() * 120) * f; bits.push({ x, y, z: up || 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * SQ, vz: (90 + R() * 130) * Math.min(1.3, f), a: R() * TAU, va: (R() - .5) * 14, s: 2 + R() * 3.4, w: S.t === 'wood' ? 2.4 : 1.2, c: S.c[Math.floor(R() * S.c.length)], n: 0, p: 1 + R() * 9 | 0 }); } }
   const bit = (g, q, sh) => { g.save(); g.translate(q.x, q.y - (sh ? 0 : q.z)); g.rotate(q.a); g.scale(q.w, 1); const p = q.p, s = q.s, P = () => { g.beginPath(); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, d = s * (.75 + ((p * (i + 3)) % 7) / 14); g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * d, Math.sin(a) * d); } g.closePath(); }; g.fillStyle = q.c; P(); g.fill(); g.strokeStyle = '#0c0a0e'; g.globalAlpha *= .55; g.lineWidth = .9; g.stroke(); g.restore(); };
   const near = (k, x, y, d) => old.some(q => q[0] === k && Math.hypot(q[1] - x, (q[2] - y) / SQ) < d);
-  const water = (x, y, r) => { const e = H.env(), W = e === 'forest' ? '#cfe8ea' : e === 'spore' ? '' : e === 'shadesmar' || e === 'ire' || e === 'sea' ? 'bead' : ''; if (!W) return; if (W === 'bead') { const c = ['#7a5ac0', '#4a8ad0', '#b060a8', '#5ab8a8']; for (let i = 0; i < 4; i++) H.spark(x, y, 4, c[i], 220, .5, 4.5); } else { H.spark(x, y, 12, W, 200, .45, 3); } ripple(x, y, r, W === 'bead' ? '#a89ad8' : W); };
+  const water = (x, y, r, soft) => { const e = H.env(), W = e === 'forest' ? '#cfe8ea' : e === 'spore' ? '' : e === 'shadesmar' || e === 'ire' || e === 'sea' ? 'bead' : ''; if (!W) return; if (soft) { ripple(x, y, r, W === 'bead' ? '#a89ad8' : W); return; } if (W === 'bead') { const c = ['#7a5ac0', '#4a8ad0', '#b060a8', '#5ab8a8']; for (let i = 0; i < 4; i++) H.spark(x, y, 4, c[i], 220, .5, 4.5); } else { H.spark(x, y, 12, W, 200, .45, 3); } ripple(x, y, r, W === 'bead' ? '#a89ad8' : W); };
   const ripple = (x, y, r, c) => { for (let i = 0; i < (H.low ? 1 : 3); i++) live.push({ k: 'rip', x, y, r: r * (1 - i * .2), c, t: -i * .13, l: .8 }); };
   function hit(kind, x, y, r, o) {
     if (!H || !rm && !H.room()) return; sync(); if (H.bare()) return; o = o || {}; x = clamp(x, 6, rm.w - 6); y = clamp(y, 6, rm.h - 6); if (inPit(x, y)) return water(x, y, r);
     if (kind === 'blunt') {
-      r = clamp(r, 20, 120); const full = near('blunt', x, y, r * .62); H.smoke(x, y, Math.ceil(r / 13), r / 95, r * 1.7, S.d); if (S.t === 'wet') { ripple(x, y, r * 1.3, '#c4dce4'); H.spark(x, y, 9, '#c4dce4', 230, .4, 3); }
+      r = clamp(r, 20, 120); jolt(x, y, .25 + r / 120, 110 + r * 2.4); const full = near('blunt', x, y, r * .62); H.smoke(x, y, Math.ceil(r / 13), r / 95, r * 1.7, S.d); if (S.t === 'wet') { ripple(x, y, r * 1.3, '#c4dce4'); H.spark(x, y, 9, '#c4dce4', 230, .4, 3); }
       chips(x, y, Math.round(r / (full ? 12 : 6)), .6 + r / 110); if (!full) { old.push(['blunt', x, y]); broken(x, y, r); }
     } else if (kind === 'fire') {
-      r = clamp(r, 18, 130); if (!near('fire', x, y, r * .55)) { old.push(['fire', x, y]); under(g => { g.globalAlpha = S.t === 'wet' ? .5 : .9; put(g, scorch(R() * 3 | 0), x, y, r / 92, S.t === 'wood' ? 0 : R() * TAU, SQ); }); }
+      r = clamp(r, 18, 130); jolt(x, y, .15 + r / 110, 80 + r * 2.2); if (!near('fire', x, y, r * .55)) { old.push(['fire', x, y]); under(g => { g.globalAlpha = S.t === 'wet' ? .5 : .9; put(g, scorch(R() * 3 | 0), x, y, r / 92, S.t === 'wood' ? 0 : R() * TAU, SQ); }); }
       if (S.t === 'wet') H.smoke(x, y, 5, .6, 40, '#dfe8ea'); else if (live.length < 40) live.push({ k: 'hot', x, y, r, t: 0, l: S.t === 'wood' || S.t === 'grass' ? 2.6 : 1.5, s: R() * 99 }); if (r > 50) chips(x, y, 5, .9);
     } else if (kind === 'ice') { r = clamp(r, 18, 110); const q = live.find(z => z.k === 'ice' && Math.hypot(z.x - x, z.y - y) < r * .7); if (q) { q.t = Math.min(q.t, .3); return; } if (live.length < 40) live.push({ k: 'ice', x, y, r, v: R() * 2 | 0, a: R() * TAU, t: 0, l: 8 }); }
-    else if (kind === 'bolt') { r = clamp(r, 20, 110); if (near('bolt', x, y, r * .6)) return; old.push(['bolt', x, y]); under(g => { g.globalAlpha = .85; put(g, burnt(R() * 3 | 0), x, y, r / 80, R() * TAU, 1); }); chips(x, y, 4, .8); if (S.t === 'wet') ripple(x, y, r, '#c4dcff'); }
+    else if (kind === 'bolt') { r = clamp(r, 20, 110); jolt(x, y, .5, 190); if (near('bolt', x, y, r * .6)) return; old.push(['bolt', x, y]); under(g => { g.globalAlpha = .85; put(g, burnt(R() * 3 | 0), x, y, r / 80, R() * TAU, 1); }); chips(x, y, 4, .8); if (S.t === 'wet') ripple(x, y, r, '#c4dcff'); }
     else if (kind === 'cut') { // a line in the floor, from the blade
       if (nCut > 44 || S.t === 'wet') return; nCut++; const l = o.l || r, a = o.a || 0, b = o.b || 0; under(g => { g.translate(x, y); g.rotate(a); g.lineCap = 'round'; const E9 = (w, c, al, dy) => { g.globalAlpha = al; g.fillStyle = c; g.beginPath(); g.moveTo(-l / 2, dy); g.quadraticCurveTo(0, b - w + dy, l / 2, dy); g.quadraticCurveTo(0, b + w + dy, -l / 2, dy); g.fill(); }; const s = S.t === 'earth' || S.t === 'grass' || S.t === 'gravel' ? 2 : 1; E9(1.5 * s, '#0b090d', .72, 0); E9(2.4 * s, S.c[S.c.length > 2 ? 2 : 0], .6, 1.3); }); if (R() < .5) chips(x, y, 2, .5);
     }
@@ -106,8 +106,26 @@ const Marks = (() => {
     if (wall.length > 44) wall.shift(); wall.push(Object.assign(q, { cx, cy, k: kind || '', m, v: R() * 4 | 0, s: big ? 1 : .62 + R() * .25, a: m === 'wood' ? 0 : R() * TAU })); return true;
   }
   const wDraw = (g, w, x, y) => { if (w.k === 'fire' || w.k === 'bolt') { g.save(); g.globalAlpha *= .8; put(g, scorch(w.v % 3), x, y, .2 * w.s, w.a); g.restore(); } if (w.k === 'ice') { g.save(); g.globalAlpha *= .8; put(g, frost(w.v % 2), x, y, .2 * w.s, w.a); g.restore(); } else put(g, chipped(w.m, w.v), x, y, w.s, w.a); };
+  // ---- what stands near a hit feels it: plants sway, crates and vases hop, stone shudders and sheds dust, lamps flutter
+  const BEND = new Set(['tree', 'vine', 'ropes', 'mast', 'tent', 'stall', 'crystalv']), STIFF = new Set(['house', 'bunker', 'cabin', 'gatet', 'well', 'car', 'mesa', 'mesa9', 'wallh', 'tower', 'pillarb', 'log', 'hatch', 'crystal', 'crystals', 'rocks', 'graves', 'tomb', 'boiler', 'statue']);
+  const kindOf = (o, w) => w === 'pil' ? S.w === 'wood' && (key === 'forest' || key === 'home9') || H.env() === 'ttelir' ? 'bend' : 'stiff' : w === 'bld' ? BEND.has(o[0]) ? 'bend' : STIFF.has(o[0]) ? 'stiff' : 'hop' : 'hop';
+  let moved = new Map(), brush = 0;
+  function feel(o, k, dx, p) { const q = moved.get(o); if (q && q.t < .5 && q.p * Math.exp(-2 * q.t) > p) return false; moved.set(o, { k, t: 0, d: dx < 0 ? -1 : 1, p: Math.min(1.1, p) }); return true; }
+  function jolt(x, y, p, r) {
+    if (!H || !H.room()) return; sync(); const G = H.G(); if (H.bare() || !G || p < .05) return; let dust = 0; if (H.calm) p *= .35;
+    const at = (o, X, Y, w) => { const d = Math.hypot(X - x, Y - y); if (d > r) return; const f = p * (1 - d / r * .85), k = kindOf(o, w); if (!feel(o, k, X - x, f) || f < .34 || dust > 5) return; if (k === 'stiff') { dust++; H.smoke(X, Y - (w === 'pil' ? 62 : 30), 1, .34, 14, S.d); if (f > .55 && bits.length < 40) bits.push({ x: X + (R() - .5) * 26, y: Y + 8, z: 58, vx: (R() - .5) * 30, vy: 6, vz: 0, a: R() * TAU, va: 6, s: 2 + R() * 2, w: 1.2, c: S.c[0], n: 0, p: 1 + R() * 9 | 0 }); } else if (k === 'bend') { dust++; H.spark(X, Y - 60, 3, key === 'forest' ? '#8a9a4a' : S.c[0], 60, .9, 3); } };
+    for (const q of G.pil) if (!q.b9 && !q.gem) at(q, q.x, q.y, 'pil'); for (const b of rm.bld || []) at(b, b[1], b[2], 'bld'); for (const u of G.urns || []) at(u, u.x, u.y, 'urn'); let n = 0; for (const q of G.gems || []) if (n++ < 40) at(q, q.x, q.y, 'gem');
+    H.lamps().forEach(([X, Y], i) => { const d = Math.hypot(X - x, Y - y); if (d < r * 1.3 && G.ember && G.ember[i] > .3) G.ember[i] = Math.max(.24, G.ember[i] * (1 - p * .8 * (1 - d / r / 1.3))); });
+    if (p > .5) for (const q of (rm.pits || []).slice(0, 6)) { const X = clamp(x, q[0] + 14, q[0] + q[2] - 14), Y = clamp(y, q[1] + 12, q[1] + q[3] - 12), d = Math.hypot(X - x, Y - y); if (d < r * .8 && live.length < 30) water(X, Y, Math.min(46, q[2] * .4, q[3] * .5), 1); }
+    if (p > .8 && !H.open()) for (let i = 0; i < 4; i++) H.smoke(clamp(x + (R() - .5) * 340, 10, rm.w - 10), 6, 1, .4, 20, S.d);
+  }
+  // draws something, moved by what it feels. bx, by: where it stands
+  function sway(g, o, bx, by, f) { const q = moved.size && moved.get(o); if (!q) return f(); const t = q.t, p = q.p; g.save(); g.translate(bx, by); if (q.k === 'bend') g.transform(1, 0, -q.d * p * .17 * Math.sin(t * 8.5) * Math.exp(-1.9 * t), 1, 0, 0); else if (q.k === 'stiff') { g.translate(p * 2.1 * Math.sin(t * 58) * Math.exp(-7 * t), 0); } else { const z = Math.exp(-4.6 * t); g.translate(0, -Math.abs(Math.sin(t * 13)) * p * 11 * z); g.rotate(q.d * p * .16 * Math.sin(t * 17) * z); } g.translate(-bx, -by); f(); g.restore(); }
+  const hop = o => { const q = moved.size && moved.get(o); return q ? Math.abs(Math.sin(q.t * 13)) * q.p * 13 * Math.exp(-4.6 * q.t) : 0; };
   function tick(dt) {
-    if (!H || !H.room()) return; sync();
+    if (!H || !H.room()) return; sync(); for (const [o, q] of moved) if ((q.t += dt) > (q.k === 'bend' ? 2.6 : 1.1)) moved.delete(o);
+    // leaves and cloth brush against you as you pass
+    if ((brush -= dt) < 0) { brush = .12; const G = H.G(), p = G.p; if (G && p && Math.hypot(p.vx || 0, p.vy || 0) + Math.abs(p.mv || 0) * 100 > 20) { for (const q of G.pil) if (!q.b9 && !q.gem && !moved.has(q) && Math.hypot(q.x - p.x, q.y - p.y) < q.r + 24 && kindOf(q, 'pil') === 'bend') feel(q, 'bend', q.x - p.x, .2); for (const b of rm.bld || []) if (BEND.has(b[0]) && !moved.has(b) && Math.hypot(b[1] - p.x, b[2] - p.y) < 46) feel(b, 'bend', b[1] - p.x, .22); } }
     for (let i = live.length - 1; i >= 0; i--) if ((live[i].t += dt) > live[i].l) live.splice(i, 1);
     for (let i = bits.length - 1; i >= 0; i--) { const q = bits[i]; q.vz -= 620 * dt; q.z += q.vz * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; if (q.x < 3 || q.x > rm.w - 3) { q.vx *= -.5; q.x = clamp(q.x, 3, rm.w - 3); } if (q.y < 3 || q.y > rm.h - 3) { q.vy *= -.5; q.y = clamp(q.y, 3, rm.h - 3); }
       if (q.z <= 0) { q.z = 0; if (q.n++ < 1) { q.vz = 50 + R() * 40; q.vx *= .4; q.vy *= .4; q.va *= .4; } else { bits.splice(i, 1); if (!inPit(q.x, q.y)) under(g => { bit(g, q, 1); g.globalAlpha = .4; g.fillStyle = '#08060a'; g.beginPath(); g.ellipse(q.x + 1, q.y + q.s * .6, q.s * q.w, q.s * .7, 0, 0, TAU); g.fill(); }); } } }
@@ -122,6 +140,6 @@ const Marks = (() => {
   }
   const pillar = (g, P) => { for (const w of wall) if (w.P === P) wDraw(g, w, P.x + w.dx, P.y + w.dy); };
   const air = (g, seen) => { for (const q of bits) if (seen(q.x, q.y, 20)) bit(g, q); };
-  return { host, hit, wall: wallAt, tick, floor, pillar, air, get n() { return [old.length, live.length, bits.length, wall.length, nCut]; }, SURF };
+  return { host, hit, jolt, sway, hop, wall: wallAt, tick, floor, pillar, air, get moved() { return moved; }, get n() { return [old.length, live.length, bits.length, wall.length, nCut]; }, SURF };
 })();
 if (typeof window !== 'undefined') window.Marks = Marks;
