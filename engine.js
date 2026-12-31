@@ -1044,7 +1044,7 @@ function ouch(G, who) {
   if (S.thorn) blast(G, p.x, p.y, 130, base(G) * 2.5 * S.thorn);
   for (const e of G.en) if (!e.boss) { const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (d < 120) { e.kx += (e.x - p.x) / d * 330; e.ky += (e.y - p.y) / d * 330; } }
   if (run.hp <= 0) {
-    if (run.pro && G.t < 41 && !run.pro.end) { run.hp = 2; p.inv = 2; G.plate = 1; G.fx('plateup', p.x, p.y); } else if (run.pro) { run.hp = 0; G.felled = 1; p.inv = 9; } else if (S.leg.gold && run.gm > 0) { run.hp = run.gm; run.gm = 0; p.inv = 2.5; G.eb.length = 0; G.fx('goldmind', p.x, p.y); } else if (S.leg.uher && !run.uher) { run.uher = 1; run.cost9 = (run.cost9 || 0) + 1; run.hp = maxHp(run); p.inv = 2.5; G.eb.length = 0; G.fx('uherald', p.x, p.y); } else if (Dp.cloak(G)) { /* every Breath you had */ } else if (run.life > 0) { run.life--; run.hp = Math.ceil(maxHp(run) / 2); p.inv = 2.5; G.eb.length = 0; G.fx('revive', p.x, p.y); blast(G, p.x, p.y, 300, base(G) * 8); }
+    if (run.pro && G.t < 23 && !run.pro.end) { run.hp = 2; p.inv = 2; G.plate = 1; G.fx('plateup', p.x, p.y); } else if (run.pro) { run.hp = 0; G.felled = 1; p.inv = 9; } else if (S.leg.gold && run.gm > 0) { run.hp = run.gm; run.gm = 0; p.inv = 2.5; G.eb.length = 0; G.fx('goldmind', p.x, p.y); } else if (S.leg.uher && !run.uher) { run.uher = 1; run.cost9 = (run.cost9 || 0) + 1; run.hp = maxHp(run); p.inv = 2.5; G.eb.length = 0; G.fx('uherald', p.x, p.y); } else if (Dp.cloak(G)) { /* every Breath you had */ } else if (run.life > 0) { run.life--; run.hp = Math.ceil(maxHp(run) / 2); p.inv = 2.5; G.eb.length = 0; G.fx('revive', p.x, p.y); blast(G, p.x, p.y, 300, base(G) * 8); }
     else { run.hp = 0; G.state = 'dead'; run.over = true; G.fx('dead', p.x, p.y); }
   }
   return true;
