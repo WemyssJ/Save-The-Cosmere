@@ -10,4 +10,4 @@ Progress is saved in your own browser. Clearing the browser's data for the site 
 
 This is an unofficial, free fan game: fan-created, inspired by Brandon Sanderson. It is not made or endorsed by Brandon Sanderson or Dragonsteel. The Cosmere, its worlds and its characters belong to them.
 
-Licences and credits are in the `credits` folder. Version v0.2.5.
+Licences and credits are in the `credits` folder. Version v0.2.6.
