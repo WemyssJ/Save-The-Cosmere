@@ -48,6 +48,7 @@ const TWIN = { coin: 'steel', lurch: 'iron', thug: 'pewter', tin: 'tin', riot: '
 const kn = run => run.know === undefined ? 9 : run.know, EASE = root.EASE9 || [.78, .84, .9, .96], ease = run => EASE[kn(run)] || 1; // how much of the game this run knows about
 const hero = run => D.HEROES.find(h => h.id === run.hero);
 function maxHp(run) {
+  if (run.pro) return 4; // the opening fight
   let n = hero(run).hp + (run.build.clinic || 0) - (run.heat > 7 ? 1 : 0);
   if (ord(run) && ord(run).hp) n += ord(run).hp;
   for (const id in run.items) { const it = D.item(id); if (it && it.hp) n += it.hp * run.items[id]; }
@@ -172,7 +173,7 @@ const sector = run => Math.floor(run.wave / WAVES), isBoss = run => run.room.k =
 // ordinary enemies stop outgrowing you: a late room is dangerous because of what is in it, not because it takes long. Bosses keep all of theirs
 const lateHp = (run, o) => o && o.mini ? 1 : 1 / (1 + Math.max(0, dp(run) - 4) * .05);
 // bosses, floor by floor, and how long each world's own waits between two moves
-const BHP9 = root.BHP9 || [36, 43, 60, 75, 88, 101], BRS9 = root.BRS9 || { alonoe: .5, mother: 1.42, fuse: 1.38, eater: 1.22, shade: .68 }, rest9 = (G, e) => (BRS9[e.b] || 1) * (1 - .07 * Math.max(0, Math.min(3, sector(G.run) - 2)));
+const BHP9 = root.BHP9 || [36, 43, 60, 75, 88, 101], BRS9 = root.BRS9 || { alonoe: .5, mother: 1.42, fuse: 1.38, eater: 1.22, shade: .52 }, rest9 = (G, e) => (BRS9[e.b] || 1) * (1 - .07 * Math.max(0, Math.min(3, sector(G.run) - 2)));
 const hpAt = run => (run.tough9 || 1) * (run.wave < WAVES && run.wpn === 'spear' ? .86 : 1) * (run.wave < WAVES ? T.f1 || FIRST9 : 1) * (run.odd === 'rush' ? Math.pow(.74, sector(run)) : 1) * (T.b || 10) * (D.INHAND[run.wpn] ? .8 : 1.08) * (1 + T.lin * dp(run)) * (1 + Math.min(T.gr === undefined ? .3 : T.gr, dp(run) * .022)) * ease(run) * Math.pow(T.hp, Math.min(dp(run), 11) + Math.max(0, dp(run) - 11) * (T.lx || 1.02)) * (1 + run.heat * .08) * (run.twist === 'rich' ? 1.5 : 1);
 function stock(run) {
   const ids = roll(run, 4, null, 0, 1), price = id => Math.round((D.item(id).tier * 14 + 18) * (1 + dp(run) * .07));
@@ -442,6 +443,7 @@ function begin(run, fx) {
     en: [], sh: [], eb: [], lanes: [], waves: [], gems: [], goo: [], zones: [], again: [], mines: [], beams: [], holes: [], marks: [], buds: [], spawn: .35, left: 0, total: 0,
     grid: Array.from({ length: CW * CH }, () => []), tick: 0, plate: run.ideal >= 4 && run.order && !Dp.broke(run) ? 1 : 0, plateT: 25, streak: 0, streakT: 0, mineT: 1.5, tesT: 1, disT: 6, dance: 0, gooT: 0, bladeA: 0, uid: 1 };
   if (room.crs) { course(G); G.p.inv = .3; } rebuild(G); const cell = run.map.cells[run.map.at]; p0(G); if (run.land) { G.p.x = clamp(run.land[0], 20, W - 20); G.p.y = clamp(run.land[1], 20, H - 20); pushOut(G, G.p, G.p.r); delete run.land; }
+  for (const q of room.hts || []) G.gems.push({ k: 'heart', v: 1, x: q[0], y: q[1], vx: 0, vy: 0, t: 0, go: false });
   (room.loot || []).forEach((l, i) => { if (l) G.gems.push({ k: l[2], v: 1, x: l[0], y: l[1], vx: 0, vy: 0, t: 0, stay: 1, li: i }); }); if (cell.key && (room.k === 'hazard' || room.done)) G.gems.push({ k: 'key', v: 1, x: room.puz ? 44 : W / 2 + (room.crs ? 44 : 0), y: room.puz ? 76 : H / 2 + (room.crs ? 36 : 0), vx: 0, vy: 0, t: 0, stay: 1 });
   if (cell.bk) { // the boss's key
     if (cell.bk === 'box') { if (room.box === undefined) { let x = W / 2, y = H / 2; for (let i = 0; i < 80; i++) { x = 70 + R() * (W - 140); y = 90 + R() * (H - 190); if (!hitPillar(G, x, y, 34) && !inPit(G, x, y, 40) && Math.hypot(x - G.p.x, y - G.p.y) > 170 && Math.abs(x - W / 2) > 60) break; if (room.crs || room.puz) { x = R() < .5 ? 50 : W - 50; y = R() < .5 ? 70 : H - 70; if (Math.hypot(x - G.p.x, y - G.p.y) > 170) break; } } room.box = [Math.round(x), Math.round(y)]; } if (room.box) { G.box = { x: room.box[0], y: room.box[1] }; clearOf(G, G.box); } else G.gems.push({ k: 'bkey', v: 1, x: room.puz ? 44 : W / 2, y: room.puz ? 76 : H / 2, vx: 0, vy: 0, t: 0, stay: 1 }); }
@@ -1031,7 +1033,7 @@ function ouch(G, who) {
   if (S.thorn) blast(G, p.x, p.y, 130, base(G) * 2.5 * S.thorn);
   for (const e of G.en) if (!e.boss) { const d = Math.hypot(e.x - p.x, e.y - p.y) || 1; if (d < 120) { e.kx += (e.x - p.x) / d * 330; e.ky += (e.y - p.y) / d * 330; } }
   if (run.hp <= 0) {
-    if (run.pro && G.t < 38 && !run.pro.end) { run.hp = 2; p.inv = 2; G.plate = 1; G.fx('plateup', p.x, p.y); } else if (run.pro) { run.hp = 0; G.felled = 1; p.inv = 9; } else if (S.leg.gold && run.gm > 0) { run.hp = run.gm; run.gm = 0; p.inv = 2.5; G.eb.length = 0; G.fx('goldmind', p.x, p.y); } else if (S.leg.uher && !run.uher) { run.uher = 1; run.cost9 = (run.cost9 || 0) + 1; run.hp = maxHp(run); p.inv = 2.5; G.eb.length = 0; G.fx('uherald', p.x, p.y); } else if (Dp.cloak(G)) { /* every Breath you had */ } else if (run.life > 0) { run.life--; run.hp = Math.ceil(maxHp(run) / 2); p.inv = 2.5; G.eb.length = 0; G.fx('revive', p.x, p.y); blast(G, p.x, p.y, 300, base(G) * 8); }
+    if (run.pro && G.t < 41 && !run.pro.end) { run.hp = 2; p.inv = 2; G.plate = 1; G.fx('plateup', p.x, p.y); } else if (run.pro) { run.hp = 0; G.felled = 1; p.inv = 9; } else if (S.leg.gold && run.gm > 0) { run.hp = run.gm; run.gm = 0; p.inv = 2.5; G.eb.length = 0; G.fx('goldmind', p.x, p.y); } else if (S.leg.uher && !run.uher) { run.uher = 1; run.cost9 = (run.cost9 || 0) + 1; run.hp = maxHp(run); p.inv = 2.5; G.eb.length = 0; G.fx('uherald', p.x, p.y); } else if (Dp.cloak(G)) { /* every Breath you had */ } else if (run.life > 0) { run.life--; run.hp = Math.ceil(maxHp(run) / 2); p.inv = 2.5; G.eb.length = 0; G.fx('revive', p.x, p.y); blast(G, p.x, p.y, 300, base(G) * 8); }
     else { run.hp = 0; G.state = 'dead'; run.over = true; G.fx('dead', p.x, p.y); }
   }
   return true;
@@ -1158,9 +1160,9 @@ voidrain: { d: 3.9, f(G, e, u) { if (each(e, u, .74, .2) && e.n <= 4) { const p 
   sweep: { d: 4.6, f(G, e, u, dt) { // two beams of light that turn
     if (u < .9) { e.sweep = { a: e.sweep && u > dt * 2 ? e.sweep.a : Math.atan2(G.p.y - e.y, G.p.x - e.x) + 1.1, on: 0, t: u / .9 }; e.vx = e.vy = 0; } else if (u < 4.4) { const w = e.sweep; if (!w.on) G.fx('beamon', e.x, e.y); w.on = 1; w.a += dt * (e.rage ? 1.02 : .82); const p = G.p, dx = p.x - e.x, dy = p.y - e.y; for (const o of e.rage ? [0, Math.PI / 2, Math.PI, Math.PI * 1.5] : [0, Math.PI]) { const c = Math.cos(w.a + o), q = Math.sin(w.a + o), along = dx * c + dy * q; if (along > 0 && Math.abs(dx * q - dy * c) < 9 + p.r - 6.3 && p.dash <= 0 && !(p.under > 0) && !behindPil(G, e.x, e.y, p)) ouch(G, e.b); } } else e.sweep = null; } },
   grasp: { d: 3, f(G, e, u) { // hands come up through the floor in lines
-    if (each(e, u, .16, .3) && e.n <= 14) { if (e.n === 1) e.ga = Math.atan2(G.p.y - e.y, G.p.x - e.x); const k = e.n * 46; for (const o of e.rage ? [-.55, 0, .55] : [-.32, .32]) { const x = e.x + Math.cos(e.ga + o) * k, y = e.y + Math.sin(e.ga + o) * k; if (x > 10 && y > 10 && x < W - 10 && y < H - 10) G.zones.push({ x, y, r: 36, t: .7, max: .7, foe: true, hand: true }); } if (e.n === 7) e.ga = Math.atan2(G.p.y - e.y, G.p.x - e.x); if (e.n === 7) e.n = 7; } } },
+    if (each(e, u, .16, .3) && e.n <= 14) { if (e.n === 1) e.ga = Math.atan2(G.p.y - e.y, G.p.x - e.x); const k = e.n * 46; for (const o of e.rage ? [-.55, 0, .55] : [-.32, .32]) { const x = e.x + Math.cos(e.ga + o) * k, y = e.y + Math.sin(e.ga + o) * k; if (x > 10 && y > 10 && x < W - 10 && y < H - 10) G.zones.push({ x, y, r: 38, t: .62, max: .62, foe: true, hand: true }); } if (e.n === 7) e.ga = Math.atan2(G.p.y - e.y, G.p.x - e.x); if (e.n === 7) e.n = 7; } } },
   snuff: { d: 4.2, f(G, e, u) { // puts out every light but yours
-    if (u < .1) { G.dark = 4.6; G.fx('snuff', e.x, e.y); } if (each(e, u, .42, .8)) { const n = 7, o = e.n * .37; for (let i = 0; i < n; i++) bullet(G, e.x, e.y, o + i * TAU / n, 118, 8); } } },
+    if (u < .1) { G.dark = 4.6; G.fx('snuff', e.x, e.y); } if (each(e, u, .42, .8)) { const n = 9, o = e.n * .37; for (let i = 0; i < n; i++) bullet(G, e.x, e.y, o + i * TAU / n, 128, 8); } } },
   burst: { d: 2.4, f(G, e, u, dt) { if (each(e, u, .55, .5) && e.n <= 4) { const n = 16 + 2 * e.lvl; for (let i = 0; i < n; i++) bullet(G, e.x, e.y, (i + (e.n % 2) * .5) * TAU / n, 150 + 12 * e.lvl, 7); G.fx('eshot', e.x, e.y); } } },
   fan: { d: 2.6, f(G, e, u) { if (each(e, u, .5, .4)) { const a = lead(G, e, 280); for (let i = -2; i <= 2; i++) bullet(G, e.x, e.y, a + i * .2, 215 + 15 * e.lvl, 7); G.fx('eshot', e.x, e.y); } } },
   spiral: { d: 3.6, f(G, e, u) { if (each(e, u, .085, .5)) for (let i = 0; i < 2 + (e.lvl > 2 ? 1 : 0); i++) bullet(G, e.x, e.y, e.n * .23 + i * TAU / (2 + (e.lvl > 2 ? 1 : 0)), 150, 6); } },
@@ -1516,7 +1518,7 @@ function update(G, dt, inp) { if (G.state === 'play') { if (G.boss ? G.t > 45 : 
   if (G.state === 'play') { } else if (G.state === 'clear') {
     G.ct += dt; if (G.en.length && G.ct > .15) for (let i = 0; i < Math.max(1, G.en.length * dt * 6); i++) { const e = G.en[Math.floor(R() * G.en.length)]; if (e && !e.dead) { e.dead = true; G.fx('kill', e.x, e.y, e); drop(G, e.x, e.y, 'xp', e.xp || 1); } }
     for (const g of G.gems) if (g.t > .3 && !g.stay) g.go = true;
-    if (G.ct > .7 && (!G.gems.some(g => !g.stay) || G.ct > 4)) { G.state = 'doors'; G.room.done = true; if (G.thanks) { gift(G, { boss: 260, mini: 130, soul: 110 }[G.thanks]); G.thanks = 0; } someone(G); if (!quiet(G.room.k) && G.room.k !== 'boss') { run.map.cleared++; run.wave = Math.floor(run.wave / WAVES) * WAVES + Math.min(WAVES - 2, run.map.cleared); } if (G.room.k === 'boss') wells(G); G.doors = doorSpots(run); G.fx('doors', W / 2, 0); }
+    if (G.ct > .7 && (!G.gems.some(g => !g.stay && !waits9(G, g)) || G.ct > 4)) { G.state = 'doors'; G.room.done = true; if (G.thanks) { gift(G, { boss: 260, mini: 130, soul: 110 }[G.thanks]); G.thanks = 0; } someone(G); if (!quiet(G.room.k) && G.room.k !== 'boss') { run.map.cleared++; run.wave = Math.floor(run.wave / WAVES) * WAVES + Math.min(WAVES - 2, run.map.cleared); } if (G.room.k === 'boss') wells(G); G.doors = doorSpots(run); G.fx('doors', W / 2, 0); }
   } else if (G.state === 'doors') {
     for (const g of G.gems) if (g.t > .3 && !g.stay) g.go = true;
     if (G.trap && Math.hypot(p.x - W / 2, p.y - H / 2) < Math.min(W, H) * .3) { G.trap = false; G.room.sprung = 1; G.state = 'play'; G.doors = null; G.dd = null; muster(G, false); G.left = G.total = Math.round(G.total * .85); G.spawn = .6; for (let i = 0; i < 5; i++) { mark(G, choose(G)); G.left--; } G.fx('ambush', p.x, p.y); return; }
@@ -1546,10 +1548,17 @@ function update(G, dt, inp) { if (G.state === 'play') { if (G.boss ? G.t > 45 : 
   for (let i = G.gems.length - 1; i >= 0; i--) { const g = G.gems[i]; g.t += dt; const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy) || 1;
     if (g.fly) { const f = g.fly, u = Math.min(1, (f.t += dt) / f.l), h = u < .72 ? u / .72 : (u - .72) / .28; g.x = f.x + (f.X - f.x) * u; g.y = f.y + (f.Y - f.y) * u; g.z = Math.sin(h * Math.PI) * (u < .72 ? 62 : 14); if (u >= .72 && !f.hit) { f.hit = 1; G.fx('keyland', g.x, g.y); } if (u >= 1) { g.fly = null; g.z = 0; } continue; }
     if (!g.go && !g.sat9 && (g.stay || g.t > .7) && g.k !== 'xp') { g.sat9 = 1; if (!g.li || g.stay) clearOf(G, g); }
-    if (g.t > .25 && !g.stay && d < S.mag * (g.k === 'chest' ? .6 : 1) + p.r) g.go = true;
+    const w9 = waits9(G, g); if (w9 && g.go) { g.go = false; g.sp = 0; g.vx = g.vy = 0; }
+    if (g.t > .25 && !w9 && !g.stay && d < S.mag * (g.k === 'chest' ? .6 : 1) + p.r) g.go = true;
     if (g.go) { g.sp = Math.min(900, (g.sp || -90) + 1700 * dt); g.x += dx / d * g.sp * dt; g.y += dy / d * g.sp * dt; } else { g.x = clamp(g.x + g.vx * dt, 8, W - 8); g.y = clamp(g.y + g.vy * dt, 8, H - 8); g.vx *= 1 - 5 * dt; g.vy *= 1 - 5 * dt; }
-    if (d < p.r + 10 && g.t > .15) { G.gems[i] = G.gems[G.gems.length - 1]; G.gems.pop(); take(G, g); } }
+    if (d < p.r + 10 && g.t > .15 && !w9) { G.gems[i] = G.gems[G.gems.length - 1]; G.gems.pop(); take(G, g); } }
+  if (G.state === 'doors' || G.room.done) { const h9 = G.gems.filter(g => g.k === 'heart'); if (h9.length || G.room.hts) G.room.hts = h9.length ? h9.map(g => [Math.round(g.x), Math.round(g.y)]) : 0; }
   if (G.en.some(e => e.dead)) G.en = G.en.filter(e => !e.dead);
+}
+// a heart is no use to someone who is whole, so it waits on the floor. Three pieces of gear still make something of it
+function waits9(G, g) {
+  if (g.k !== 'heart' || G.run.hp < maxHp(G.run)) return false; const run = G.run, L = G.S.leg || {};
+  return !(L.gold && (run.gm || 0) < 3 || G.S.tr && G.S.tr.bangle && G.t - (G.bg9 === undefined ? -99 : G.bg9) >= 12 || L.lift && (ord(run) || run.nb) && run.light < pool(run) - .5);
 }
 function take(G, g) {
   const run = G.run;
@@ -1592,7 +1601,7 @@ function gadgets(G, dt, rate) {
       if (e && b.cool <= 0 && d < e.r + 14) { b.cool = .42; mate(G, e, 2.6, b); G.fx('bite', b.x, b.y); if (e.dead && R() < .16) G.fx('say', b.x, b.y, St.knife[Math.floor(R() * St.knife.length)]); }
       if (run2(G).coins <= 0 && G.state === 'play' && !b.sulk) { b.sulk = 1; G.fx('say', b.x, b.y, St.knifeSulk); }
     } else { // dog
-      let e = nearest(G, p.x + b.i * 30, p.y, 300), tx, ty; const g = !e && G.gems.find(q => !q.go);
+      let e = nearest(G, p.x + b.i * 30, p.y, 300), tx, ty; const g = !e && G.gems.find(q => !q.go && !waits9(G, q));
       if (e) { tx = e.x; ty = e.y; } else if (g) { tx = g.x; ty = g.y; } else { tx = p.x + 30; ty = p.y + 20; }
       const d = Math.hypot(tx - b.x, ty - b.y) || 1, v = d < 30 && !e && !g ? 0 : 330; b.vx += ((tx - b.x) / d * v - b.vx) * dt * 7; b.vy += ((ty - b.y) / d * v - b.vy) * dt * 7; b.x += b.vx * dt; b.y += b.vy * dt;
       for (const q of G.gems) if (!q.go && q.t > .3 && (q.x - b.x) ** 2 + (q.y - b.y) ** 2 < 900) q.go = true;

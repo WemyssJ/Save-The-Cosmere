@@ -558,7 +558,7 @@ const BOSSES = {
   retr: { name: 'Retribution', col: '#ffcf5a', r: 92, arm: 1, ph: [['handfall', 'toll', 'swipe', 'voidrain', 'handfall', 'cage'], ['handfall', 'swipe', 'spears', 'toll'], ['handfall', 'swipe', 'spears', 'cage']] },
   alonoe: { name: 'The Eldest of the Ire', col: '#cfeaff', r: 42, arm: .95, tough: .92, ph: [['sign', 'conduit', 'cage', 'toll'], ['sign', 'cage', 'sweep', 'conduit', 'toll'], ['conduit', 'sign', 'cage', 'sweep', 'sign', 'toll', 'orrery']] },
   shanay: { name: 'A Heavenly One', col: '#ff8a5a', r: 40, arm: .9, tough: .74, ph: [['stoop', 'spears', 'voidrain'], ['stoop', 'flank', 'spears', 'voidrain'], ['spears', 'stoop', 'voidrain', 'flank', 'stoop', 'skyfall']] },
-  shade: { name: 'The Oldest Shade', col: '#dfe8f0', r: 46, arm: 1, tough: .92, ph: [['shades', 'wail', 'arms'], ['wail', 'grasp', 'shades', 'snuff'], ['grasp', 'wail', 'shades', 'arms', 'snuff', 'wail', 'closing']] },
+  shade: { name: 'The Oldest Shade', col: '#dfe8f0', r: 46, arm: 1, tough: .97, ph: [['shades', 'wail', 'arms'], ['wail', 'grasp', 'shades', 'snuff'], ['grasp', 'wail', 'shades', 'arms', 'snuff', 'wail', 'closing']] },
   eater: { name: 'The Spore Eater', col: '#ff5a5a', r: 44, arm: .95, tough: .78, ph: [['spines', 'sow', 'sweep'], ['sow', 'spines', 'grasp', 'squall'], ['squall', 'spines', 'sow', 'sweep', 'thicket']] },
   null: { name: 'A Midnight Shadow', col: '#b9b0ff', r: 52, arm: 1, ph: [['shades', 'snuff', 'arms', 'spiral'], ['shades', 'sweep', 'arms', 'snuff', 'toll'], ['arms', 'shades', 'sweep', 'spiral', 'shades', 'snuff', 'footsteps']] }
 };
